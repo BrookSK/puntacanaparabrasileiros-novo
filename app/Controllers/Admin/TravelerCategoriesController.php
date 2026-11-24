@@ -60,7 +60,47 @@ class TravelerCategoriesController extends Controller
             $saved++;
         }
 
-        $this->flash('success', $saved . ' faixa(s) etária(s) atualizada(s). O site já mostra as novas idades.');
+        // Nova faixa (linha "Adicionar nova faixa")
+        $new = (array) $request->input('new', []);
+        $newName = trim((string) ($new['name'] ?? ''));
+        $added = false;
+        if ($newName !== '') {
+            $min = trim((string) ($new['age_min'] ?? ''));
+            $max = trim((string) ($new['age_max'] ?? ''));
+            $min = ctype_digit($min) ? (int) $min : null;
+            $max = ctype_digit($max) ? (int) $max : null;
+            if ($min !== null && $max !== null && $max < $min) [$min, $max] = [$max, $min];
+            $base = slugify($newName . ($min !== null ? '-' . $min : '') . ($max !== null ? '-' . $max : '')) ?: 'faixa';
+            $slug = $base;
+            $i = 2;
+            while ((int) $this->db->fetchColumn("SELECT COUNT(*) FROM traveler_categories WHERE slug = ?", [$slug]) > 0) {
+                $slug = $base . '-' . $i++;
+            }
+            $order = (int) $this->db->fetchColumn("SELECT COALESCE(MAX(sort_order), 0) FROM traveler_categories") + 1;
+            $this->db->insert('traveler_categories', [
+                'name' => mb_substr($newName, 0, 100),
+                'slug' => $slug,
+                'age_group' => self::buildAgeGroup($min, $max),
+                'sort_order' => $order,
+            ]);
+            $added = true;
+        }
+
+        $this->flash('success', $saved . ' faixa(s) atualizada(s)' . ($added ? ' e 1 nova faixa criada. Agora marque-a no card "Pacotes" dos passeios e coloque o preço em Preços' : '') . '.');
+        $this->redirect('/admin/faixas-etarias');
+    }
+
+    /** Exclui uma faixa que não está em nenhum pacote. */
+    public function destroy(Request $request, Response $response): void
+    {
+        $id = (int) $request->param('id');
+        $inUse = (int) $this->db->fetchColumn("SELECT COUNT(*) FROM trip_package_categories WHERE traveler_category_id = ?", [$id]);
+        if ($inUse > 0) {
+            $this->flash('error', 'Esta faixa está em ' . $inUse . ' pacote(s). Desmarque-a nos pacotes dos passeios antes de excluir.');
+        } else {
+            $this->db->delete('traveler_categories', 'id = ?', [$id]);
+            $this->flash('success', 'Faixa excluída.');
+        }
         $this->redirect('/admin/faixas-etarias');
     }
 

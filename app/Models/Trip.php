@@ -16,7 +16,7 @@ class Trip extends Model
         'weather_info', 'meeting_point', 'important_notes',
         'departure_time_info', 'return_time_info', 'availability_info',
         'departure_time_start', 'departure_time_end', 'return_time_start', 'return_time_end',
-        'closed_weekdays',
+        'closed_weekdays', 'featured_order', 'related_trip_ids',
         'google_place_id', 'google_rating', 'google_reviews_count', 'google_reviews_url',
         'partial_payment_enabled', 'partial_payment_percent',
         'group_discount_enabled', 'group_discount_rules',
@@ -99,14 +99,20 @@ class Trip extends Model
         ];
     }
 
-    public function getFeatured(int $limit = 6): array
+    /**
+     * Passeios em destaque na ordem definida no painel (Passeios → Destaques):
+     * menor "posição" primeiro; sem posição vão para o fim.
+     */
+    public function getFeatured(int $limit = 6, ?int $excludeId = null): array
     {
-        return $this->where(
-            "status = 'published' AND featured = 1",
-            [],
-            'sort_order DESC, created_at DESC',
-            $limit
-        );
+        $where = "status = 'published' AND featured = 1";
+        $params = [];
+        if ($excludeId) { $where .= " AND id != ?"; $params[] = $excludeId; }
+        try {
+            return $this->where($where, $params, 'featured_order IS NULL, featured_order ASC, sort_order DESC, created_at DESC', $limit);
+        } catch (\Throwable $e) {
+            return $this->where($where, $params, 'sort_order DESC, created_at DESC', $limit);
+        }
     }
 
     public function getByCategory(int $categoryId, int $page = 1, int $perPage = 12, string $orderBy = 'relevancia'): array
@@ -237,6 +243,24 @@ class Trip extends Model
 
     public function getRelated(int $tripId, int $limit = 4): array
     {
+        // Escolhidos à mão no painel (card "Passeios relacionados" do passeio), nessa ordem.
+        try {
+            $raw = $this->db->fetchColumn("SELECT related_trip_ids FROM trips WHERE id = ?", [$tripId]);
+        } catch (\Throwable $e) {
+            $raw = null;
+        }
+        $ids = $raw ? array_values(array_filter(array_map('intval', (array) json_decode((string) $raw, true)))) : [];
+        if ($ids) {
+            $ph = implode(',', array_fill(0, count($ids), '?'));
+            $rows = $this->db->fetchAll("SELECT * FROM trips WHERE id IN ({$ph}) AND status = 'published' AND id != ?", array_merge($ids, [$tripId]));
+            $byId = [];
+            foreach ($rows as $r) $byId[(int) $r['id']] = $r;
+            $out = [];
+            foreach ($ids as $id) if (isset($byId[$id])) $out[] = $byId[$id];
+            if ($out) return array_slice($out, 0, $limit);
+        }
+
+        // Automático: passeios das mesmas categorias
         $categories = $this->getCategories($tripId);
         if (empty($categories)) {
             return $this->where("status = 'published' AND id != ?", [$tripId], 'RAND()', $limit);

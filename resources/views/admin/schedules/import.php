@@ -37,7 +37,7 @@
             <div style="display:flex;gap:10px;align-items:center;">
                 <button type="submit" class="btn btn-primary">Importar</button>
                 <a href="/admin/passeios/<?= (int) $trip['id'] ?>/editar" class="btn btn-outline">Cancelar</a>
-                <a href="/storage/templates/horarios_modelo.csv" download class="btn btn-sm btn-outline" style="margin-left:auto;">
+                <a href="/admin/passeios/horarios-modelo" class="btn btn-sm btn-outline" style="margin-left:auto;">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     Baixar Modelo
                 </a>

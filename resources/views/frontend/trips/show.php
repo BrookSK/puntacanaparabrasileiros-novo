@@ -629,7 +629,7 @@ $ratingDisplay = (float) ($rating ?? 0);
                         <?php endforeach; ?>
                     </div>
 
-                    <?php $featuredList = array_slice($relatedTrips, 0, 4); ?>
+                    <?php $featuredList = $featuredTrips ?? array_slice($relatedTrips, 0, 4); ?>
                     <?php if (!empty($featuredList)): ?>
                     <h3 class="trip-subsec">Passeios em Destaque</h3>
                     <div class="trip-related-grid">

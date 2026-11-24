@@ -70,7 +70,21 @@ $action = $isEdit ? '/admin/categorias/' . $category['id'] . '/editar' : '/admin
                             </div>
                             <?php endif; ?>
                         </div>
-                        <small class="form-hint">JPG, PNG ou WebP. Recomendado: 800x500px.</small>
+                        <small class="form-hint">JPG, PNG ou WebP, até 5 MB. Recomendado: 800x500px. Depois de escolher, clique em Salvar.</small>
+                        <div id="catImageNew" style="display:none;margin-top:8px;">
+                            <small style="color:#1B6F00;font-weight:600;">Nova imagem selecionada (clique em Salvar para trocar):</small>
+                            <img id="catImageNewImg" alt="" style="display:block;width:100%;border-radius:8px;margin-top:4px;">
+                        </div>
+                        <script>
+                        document.getElementById('catImage').addEventListener('change', function () {
+                            var f = this.files && this.files[0];
+                            var box = document.getElementById('catImageNew');
+                            if (!f) { box.style.display = 'none'; return; }
+                            if (f.size > 5 * 1024 * 1024) { alert('Imagem maior que 5 MB. Reduza o tamanho antes de enviar.'); this.value = ''; box.style.display = 'none'; return; }
+                            document.getElementById('catImageNewImg').src = URL.createObjectURL(f);
+                            box.style.display = 'block';
+                        });
+                        </script>
                     </div>
                 </div>
 

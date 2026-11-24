@@ -12,6 +12,8 @@
         <li>Preencha só <strong>de</strong> para mostrar "+12 anos".</li>
         <li>O preço de cada faixa é definido em <strong>Passeios → Preços</strong>. Preço <strong>0</strong> aparece como <strong>Cortesia</strong>, e o cliente consegue incluir a pessoa na reserva sem cobrança.</li>
         <li>Para uma faixa aparecer num passeio, marque-a no card <strong>Pacotes</strong> do passeio.</li>
+        <li><strong>Passeio com idades diferentes</strong> (ex.: criança 3-12 num passeio e 4-11 em outro): crie uma faixa nova na última linha (verde), salve e marque essa faixa só nos pacotes daquele passeio. Pode ter duas "Criança" com idades diferentes.</li>
+        <li>Só dá para excluir uma faixa que não está em nenhum pacote (botão <strong>Excluir</strong> aparece nesse caso).</li>
     </ul>
 </div>
 
@@ -38,9 +40,21 @@
                     <td><input type="number" min="0" max="120" name="categories[<?= $cid ?>][age_min]" value="<?= $c['age_min'] !== null ? (int)$c['age_min'] : '' ?>" class="form-control tc-min"></td>
                     <td><input type="number" min="0" max="120" name="categories[<?= $cid ?>][age_max]" value="<?= $c['age_max'] !== null ? (int)$c['age_max'] : '' ?>" class="form-control tc-max"></td>
                     <td><span class="tc-preview" style="font-weight:600;color:#1B6F00;"></span></td>
-                    <td><span class="text-muted" style="font-size:12px;"><?= (int)$c['in_use'] ?> pacote(s)</span></td>
+                    <td>
+                        <span class="text-muted" style="font-size:12px;"><?= (int)$c['in_use'] ?> pacote(s)</span>
+                        <?php if ((int)$c['in_use'] === 0): ?>
+                        <button type="submit" form="delTc<?= $cid ?>" class="btn btn-sm btn-danger" style="margin-left:6px;">Excluir</button>
+                        <?php endif; ?>
+                    </td>
                 </tr>
                 <?php endforeach; ?>
+                <tr class="tc-row" style="background:#f0fdf4;">
+                    <td><input type="text" name="new[name]" class="form-control tc-name" placeholder="+ Nova faixa (ex.: Criança)"></td>
+                    <td><input type="number" min="0" max="120" name="new[age_min]" class="form-control tc-min" placeholder="Ex: 3"></td>
+                    <td><input type="number" min="0" max="120" name="new[age_max]" class="form-control tc-max" placeholder="Ex: 12"></td>
+                    <td><span class="tc-preview" style="font-weight:600;color:#1B6F00;"></span></td>
+                    <td><span class="text-muted" style="font-size:12px;">nova</span></td>
+                </tr>
             </tbody>
         </table>
     </div>
@@ -48,6 +62,10 @@
         <button type="submit" class="btn btn-primary">Salvar</button>
     </div>
 </form>
+
+<?php foreach ($categories as $c): if ((int)$c['in_use'] === 0): ?>
+<form id="delTc<?= (int)$c['id'] ?>" method="POST" action="/admin/faixas-etarias/<?= (int)$c['id'] ?>/excluir" onsubmit="return confirm('Excluir a faixa &quot;<?= e($c['name']) ?>&quot;?')" style="display:none"><?= csrf_field() ?></form>
+<?php endif; endforeach; ?>
 
 <script>
 (function () {

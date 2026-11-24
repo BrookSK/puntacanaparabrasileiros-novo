@@ -266,7 +266,7 @@ class SchedulesController extends Controller
 
         try {
             $reader = new ExcelReaderService();
-            $rawData = $reader->read($file['tmp_name']);
+            $rawData = $reader->read($file['tmp_name'], $file['name']);
 
             if (empty($rawData)) {
                 $this->flash('error', 'A planilha está vazia ou não foi possível ler os dados.');
@@ -297,6 +297,18 @@ class SchedulesController extends Controller
             $this->flash('error', 'Erro ao processar arquivo: ' . $e->getMessage());
             $this->redirect("/admin/passeios/{$tripId}/horarios/importar");
         }
+    }
+
+    /** Modelo CSV para importar hotéis e horários de busca. */
+    public function template(Request $request, Response $response): void
+    {
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="modelo_horarios_hoteis.csv"');
+        echo "\xEF\xBB\xBF";
+        echo "Hotel;Horário 1;Horário 2;Horário 3\n";
+        echo "Barceló Bávaro Palace;07:40;09:40;11:40\n";
+        echo "Hard Rock Hotel Punta Cana;07:10;09:10;11:10\n";
+        exit;
     }
 
     /**

@@ -412,6 +412,36 @@ $action = $isEdit ? '/admin/passeios/' . $trip['id'] . '/editar' : '/admin/passe
                 <button type="button" class="btn btn-outline" id="addPackageBtn">+ Adicionar Pacote</button>
             </div>
 
+            <!-- Passeios relacionados (escolha manual) -->
+            <?php $relSel = !empty($trip['related_trip_ids']) ? array_map('intval', (array) json_decode((string) $trip['related_trip_ids'], true)) : []; ?>
+            <div class="admin-card">
+                <div class="admin-card-header"><div class="admin-card-icon admin-card-icon-blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg></div><div><h3>Passeios relacionados</h3><p class="admin-card-subtitle">Aparecem em "Passeios relacionados que podem te interessar" na página deste passeio (até 4).</p></div></div>
+                <?php if (empty($relatedFeatureReady)): ?>
+                <p class="text-muted" style="font-size:13px;">Disponível depois que a equipe técnica atualizar o banco (migration 037).</p>
+                <?php else: ?>
+                <input type="hidden" name="related_present" value="1">
+                <input type="text" class="form-control" id="relatedFilter" placeholder="Digite para filtrar os passeios..." style="margin-bottom:8px;">
+                <div id="relatedList" style="max-height:240px;overflow:auto;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;">
+                    <?php foreach (($allTrips ?? []) as $rt): ?>
+                    <label class="checkbox-label related-opt" style="display:flex;margin:4px 0;"><input type="checkbox" name="related_trip_ids[]" value="<?= (int)$rt['id'] ?>" <?= in_array((int)$rt['id'], $relSel, true) ? 'checked' : '' ?>> <?= e($rt['title']) ?><?= $rt['status'] !== 'published' ? ' <small class="text-muted">(não publicado)</small>' : '' ?></label>
+                    <?php endforeach; ?>
+                </div>
+                <small class="form-hint">Marque até 4. Nenhum marcado = o site escolhe sozinho passeios da mesma categoria. Passeios não publicados não aparecem no site.</small>
+                <script>
+                (function(){
+                    var f = document.getElementById('relatedFilter');
+                    f.addEventListener('input', function(){
+                        var q = f.value.toLowerCase();
+                        document.querySelectorAll('#relatedList .related-opt').forEach(function(l){ l.style.display = l.textContent.toLowerCase().indexOf(q) !== -1 ? 'flex' : 'none'; });
+                    });
+                    document.getElementById('relatedList').addEventListener('change', function(e){
+                        if (document.querySelectorAll('#relatedList input:checked').length > 4) { e.target.checked = false; alert('Escolha no máximo 4 passeios relacionados.'); }
+                    });
+                })();
+                </script>
+                <?php endif; ?>
+            </div>
+
             <!-- SEO -->
             <div class="admin-card">
                 <div class="admin-card-header"><div class="admin-card-icon admin-card-icon-green"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><div><h3>SEO</h3><p class="admin-card-subtitle">Otimização para buscadores</p></div></div>
@@ -495,6 +525,7 @@ $action = $isEdit ? '/admin/passeios/' . $trip['id'] . '/editar' : '/admin/passe
                              Para voltar a exibir, troque o hidden por um input number visível. */ ?>
                     <input type="hidden" name="sort_order" value="<?= e($trip['sort_order'] ?? '0') ?>">
                     <div class="form-group"><label class="checkbox-label"><input type="checkbox" name="featured" <?= !empty($trip['featured']) ? 'checked' : '' ?>> Passeio em Destaque</label></div>
+                    <div class="form-group"><label>Posição no destaque</label><input type="number" min="1" name="featured_order" value="<?= e((string)($trip['featured_order'] ?? '')) ?>" class="form-control" placeholder="Ex: 1"><small class="form-hint">1 = aparece primeiro. Para ordenar todos de uma vez: <a href="/admin/passeios/destaques">Passeios em Destaque</a>.</small></div>
                     <div class="form-group"><label>Imagem Destacada</label><input type="hidden" name="remove_featured_image" id="removeFeatImg" value="0"><div class="file-upload-area"><input type="file" name="featured_image" id="featImg" class="file-input-hidden" accept="image/*" onchange="previewFeaturedImage(this)"><label for="featImg" class="file-upload-label" onclick="document.getElementById('featImg').click(); return false;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Escolher imagem</span></label><div class="file-upload-preview" id="featImgPreview" style="<?= ($isEdit && !empty($trip['featured_image'])) ? '' : 'display:none;' ?>"><img id="featImgPreviewImg" src="<?= ($isEdit && !empty($trip['featured_image'])) ? e($trip['featured_image']) : '' ?>" alt=""><button type="button" class="img-remove-btn" onclick="removeFeaturedImage()" title="Remover imagem">&times;</button></div></div><small class="form-hint">JPG, PNG ou WebP. Recomendado: 1200x800px (proporção 3:2, paisagem).</small></div>
                     <div class="form-group">
                         <label>Galeria de Fotos</label>

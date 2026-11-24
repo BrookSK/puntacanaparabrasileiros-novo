@@ -78,12 +78,15 @@ class CategoriesController extends Controller
             'sort_order' => $sortOrder,
         ];
 
-        // Upload de imagem
-        if ($request->hasFile('image')) {
-            $uploaded = $this->uploadImage($request->file('image'));
+        $uploadError = null;
+        if (!empty($_FILES['image']['name'])) {
+            $uploaded = $this->uploadImage($_FILES['image'], $uploadError);
             if ($uploaded) {
                 $data['image'] = $uploaded;
             }
+        }
+        if ($uploadError) {
+            $this->flash('error', 'Categoria criada sem imagem: ' . $uploadError);
         }
 
         $this->categoryModel->create($data);
@@ -97,7 +100,7 @@ class CategoriesController extends Controller
             ['name' => $name, 'slug' => $slug]
         );
 
-        $this->flash('success', 'Categoria criada com sucesso!');
+        if (!$uploadError) $this->flash('success', 'Categoria criada com sucesso!');
         $this->redirect('/admin/categorias');
     }
 
@@ -150,15 +153,22 @@ class CategoriesController extends Controller
             'sort_order' => $sortOrder,
         ];
 
-        // Upload de imagem
-        if ($request->hasFile('image')) {
-            $uploaded = $this->uploadImage($request->file('image'));
+        // Upload de imagem (com mensagem de erro clara, em vez de ignorar em silêncio)
+        $uploadError = null;
+        if (!empty($_FILES['image']['name'])) {
+            $uploaded = $this->uploadImage($_FILES['image'], $uploadError);
             if ($uploaded) {
                 $data['image'] = $uploaded;
             }
         }
 
         $this->categoryModel->update($id, $data);
+
+        if ($uploadError) {
+            $this->flash('error', 'Os dados foram salvos, mas a imagem NÃO foi trocada: ' . $uploadError);
+            $this->redirect('/admin/categorias/' . $id . '/editar');
+            return;
+        }
 
         // Log de auditoria
         \App\Services\AuditService::getInstance()->logUpdate(
@@ -196,16 +206,38 @@ class CategoriesController extends Controller
         $this->redirect('/admin/categorias');
     }
 
-    private function uploadImage(array $file): ?string
+    /**
+     * Salva a imagem enviada. Valida pelo conteúdo real do arquivo (não pelo tipo
+     * informado pelo navegador) e devolve o motivo em $error quando falha.
+     */
+    private function uploadImage(array $file, ?string &$error = null): ?string
     {
-        $allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-        if (!in_array($file['type'], $allowedTypes)) return null;
-        if ($file['size'] > 5 * 1024 * 1024) return null;
-
-        $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
-        $filename = 'category-' . uniqid() . '.' . $ext;
-        $destination = BASE_PATH . '/public/uploads/' . $filename;
-        move_uploaded_file($file['tmp_name'], $destination);
+        $err = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+        if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) {
+            $error = 'arquivo muito grande para o servidor (limite ' . ini_get('upload_max_filesize') . '). Reduza a imagem e tente de novo.';
+            return null;
+        }
+        if ($err !== UPLOAD_ERR_OK || empty($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
+            $error = 'falha no envio do arquivo (código ' . $err . '). Tente novamente.';
+            return null;
+        }
+        if ($file['size'] > 5 * 1024 * 1024) {
+            $error = 'a imagem passa de 5 MB. Reduza o tamanho e tente de novo.';
+            return null;
+        }
+        $info = @getimagesize($file['tmp_name']);
+        $map = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'];
+        if (!$info || !isset($map[$info[2]])) {
+            $error = 'formato não aceito. Use JPG, PNG ou WebP (fotos do iPhone em HEIC precisam ser convertidas).';
+            return null;
+        }
+        $dir = BASE_PATH . '/public/uploads';
+        if (!is_dir($dir)) @mkdir($dir, 0755, true);
+        $filename = 'category-' . uniqid() . '.' . $map[$info[2]];
+        if (!@move_uploaded_file($file['tmp_name'], $dir . '/' . $filename)) {
+            $error = 'o servidor não conseguiu gravar o arquivo (permissão da pasta uploads).';
+            return null;
+        }
         return '/uploads/' . $filename;
     }
 

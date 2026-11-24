@@ -315,6 +315,162 @@ class TransfersController extends Controller
         }
     }
 
+    // ================= IMPORTAR ROTAS E TARIFAS (planilha) =================
+
+    public function importForm(Request $request, Response $response): void
+    {
+        $this->view('admin/transfers/import', [
+            'vehicles' => $this->db->fetchAll("SELECT id, title FROM transfer_vehicles ORDER BY title ASC"),
+            'pageTitle' => 'Importar Rotas e Tarifas',
+        ], 'admin');
+    }
+
+    /** Modelo CSV (abre no Excel). */
+    public function importTemplate(Request $request, Response $response): void
+    {
+        $v = $this->db->fetchColumn("SELECT title FROM transfer_vehicles ORDER BY id ASC LIMIT 1") ?: 'Van Privativa';
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="modelo_rotas_tarifas.csv"');
+        echo "\xEF\xBB\xBF";
+        echo "Veiculo;Origem;Destino;Tipo de servico;Min pax;Max pax;Preco USD;Duracao min\n";
+        echo "{$v};Aeroporto de Punta Cana (PUJ);Barceló Bávaro Palace;Privado;1;4;40;30\n";
+        echo "{$v};Aeroporto de Punta Cana (PUJ);Barceló Bávaro Palace;Privado;5;8;60;30\n";
+        echo "{$v};Aeroporto de Punta Cana (PUJ);Barceló Bávaro Palace;Compartilhado;1;10;15;30\n";
+        exit;
+    }
+
+    public function import(Request $request, Response $response): void
+    {
+        $file = $_FILES['file'] ?? null;
+        if (!$file || (int) $file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
+            $this->flash('error', 'Escolha a planilha (.xlsx ou .csv) antes de clicar em Importar.');
+            $this->redirect('/admin/transfers/importar');
+            return;
+        }
+        $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+        if (!in_array($ext, ['xlsx', 'csv', 'txt'], true)) {
+            $this->flash('error', 'Formato não aceito. Salve a planilha como .xlsx ou .csv.');
+            $this->redirect('/admin/transfers/importar');
+            return;
+        }
+
+        try {
+            $rows = (new \App\Services\ExcelReaderService())->read($file['tmp_name'], $file['name']);
+        } catch (\Throwable $e) {
+            $this->flash('error', 'Não foi possível ler a planilha: ' . $e->getMessage());
+            $this->redirect('/admin/transfers/importar');
+            return;
+        }
+
+        $norm = static fn($s) => mb_strtolower(trim(preg_replace('/\s+/u', ' ', (string) $s)));
+        $vehicles = [];
+        foreach ($this->db->fetchAll("SELECT id, title FROM transfer_vehicles") as $v) $vehicles[$norm($v['title'])] = (int) $v['id'];
+        $locations = [];
+        foreach ($this->db->fetchAll("SELECT id, title FROM transfer_locations") as $l) $locations[$norm($l['title'])] = (int) $l['id'];
+
+        $createLocations = (bool) $request->input('create_locations');
+        $replace = (bool) $request->input('replace_tariffs', '1');
+        $defaultVehicle = (int) $request->input('vehicle_id', 0);
+
+        $stats = ['routes' => 0, 'tariffs' => 0, 'locations' => 0];
+        $errors = [];
+        $touched = [];
+
+        $this->db->beginTransaction();
+        try {
+            foreach ($rows as $i => $row) {
+                $line = $i + 1;
+                $row = array_map(static fn($c) => trim((string) $c), array_values((array) $row));
+                if (count(array_filter($row, static fn($c) => $c !== '')) === 0) continue;
+                // Cabeçalho
+                if ($i === 0 && preg_match('/ve[ií]culo|origem/iu', implode(' ', $row))) continue;
+
+                [$vName, $oName, $dName, $type, $min, $max, $price, $dur] = array_pad($row, 8, '');
+
+                $vehicleId = $vName !== '' ? ($vehicles[$norm($vName)] ?? 0) : $defaultVehicle;
+                if (!$vehicleId) { $errors[] = "Linha {$line}: veículo \"{$vName}\" não existe (cadastre em Transfers → Novo Veículo)."; continue; }
+
+                $ids = [];
+                foreach ([$oName, $dName] as $locName) {
+                    if ($locName === '') { $ids[] = 0; continue; }
+                    $id = $locations[$norm($locName)] ?? 0;
+                    if (!$id && $createLocations) {
+                        $id = $this->locationModel->create([
+                            'title' => $locName,
+                            'slug' => slugify($locName),
+                            'location_type' => preg_match('/aeroporto|airport|\bpuj\b|\bsdq\b/iu', $locName) ? 'airport' : 'hotel',
+                            'status' => 1,
+                            'sort_order' => 0,
+                        ]);
+                        $locations[$norm($locName)] = $id;
+                        $stats['locations']++;
+                    }
+                    $ids[] = $id;
+                }
+                [$originId, $destId] = $ids;
+                if (!$originId || !$destId) {
+                    $errors[] = "Linha {$line}: local \"" . (!$originId ? $oName : $dName) . "\" não encontrado (confira o nome em Gerenciar Locais ou marque \"criar locais\").";
+                    continue;
+                }
+
+                $priceVal = (float) str_replace(',', '.', preg_replace('/[^\d,.\-]/', '', $price));
+                if ($priceVal <= 0) { $errors[] = "Linha {$line}: preço inválido \"{$price}\"."; continue; }
+                $minPax = max(1, (int) $min ?: 1);
+                $maxPax = max($minPax, (int) $max ?: $minPax);
+                $service = preg_match('/compart|shared/iu', $type) ? 'shared' : 'private';
+                $duration = (int) $dur > 0 ? (int) $dur : null;
+
+                $route = $this->db->fetchOne("SELECT id, base_price FROM transfer_routes WHERE vehicle_id = ? AND origin_id = ? AND destination_id = ?", [$vehicleId, $originId, $destId]);
+                if ($route) {
+                    $routeId = (int) $route['id'];
+                    $upd = ['status' => 1];
+                    if ($duration) $upd['duration'] = $duration;
+                    $this->db->update('transfer_routes', $upd, 'id = ?', [$routeId]);
+                } else {
+                    $routeId = $this->db->insert('transfer_routes', [
+                        'vehicle_id' => $vehicleId, 'origin_id' => $originId, 'destination_id' => $destId,
+                        'base_price' => $priceVal, 'duration' => $duration, 'status' => 1,
+                    ]);
+                    $stats['routes']++;
+                }
+
+                // Na primeira linha de cada rota: apaga as tarifas antigas dela (substitui pelo arquivo)
+                if ($replace && !isset($touched[$routeId])) {
+                    $this->db->delete('transfer_tariffs', 'route_id = ?', [$routeId]);
+                }
+                $touched[$routeId] = true;
+
+                $this->db->insert('transfer_tariffs', [
+                    'route_id' => $routeId, 'service_type' => $service,
+                    'min_pax' => $minPax, 'max_pax' => $maxPax, 'price' => $priceVal,
+                ]);
+                $stats['tariffs']++;
+            }
+
+            // Preço base da rota = menor tarifa
+            foreach (array_keys($touched) as $rid) {
+                $minPrice = $this->db->fetchColumn("SELECT MIN(price) FROM transfer_tariffs WHERE route_id = ?", [$rid]);
+                if ($minPrice !== null && $minPrice !== false) $this->db->update('transfer_routes', ['base_price' => (float) $minPrice], 'id = ?', [$rid]);
+            }
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            $this->flash('error', 'Importação cancelada (nada foi salvo): ' . $e->getMessage());
+            $this->redirect('/admin/transfers/importar');
+            return;
+        }
+
+        $msg = "Importação concluída: {$stats['tariffs']} tarifa(s) em " . count($touched) . " rota(s) ({$stats['routes']} nova(s))"
+            . ($stats['locations'] ? ", {$stats['locations']} local(is) criado(s)" : '') . '.';
+        if ($errors) {
+            $msg .= ' Linhas ignoradas: ' . implode(' ', array_slice($errors, 0, 15)) . (count($errors) > 15 ? ' (+' . (count($errors) - 15) . ' outras)' : '');
+            $this->flash('error', $msg);
+        } else {
+            $this->flash('success', $msg);
+        }
+        $this->redirect('/admin/transfers/importar');
+    }
+
     private function uploadImage(array $file): ?string
     {
         $allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];

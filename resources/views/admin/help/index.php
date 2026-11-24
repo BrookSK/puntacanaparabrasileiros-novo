@@ -110,6 +110,11 @@ $sections = [
                     <tr><td>Reenviar o voucher ao cliente</td><td>Menu <strong>Vouchers</strong> → na linha → <strong>Enviar</strong>.</td></tr>
                     <tr><td>Criar um cupom de desconto</td><td>Menu <strong>Cupons</strong> → <strong>+ Novo Cupom</strong>. <a href="#cupons">Detalhes</a>.</td></tr>
                     <tr><td>Mudar quanto tempo antes do voo o transfer busca</td><td>Padrão geral: <strong>Políticas e Câmbio</strong> → "Horas antes do voo". Por hotel/região: <strong>Transfers → Gerenciar Locais</strong> → Editar → "Busca antes do voo (h)".</td></tr>
+                    <tr><td>Criar uma faixa etária nova (idades diferentes num passeio)</td><td>Menu <strong>Faixas Etárias</strong> → última linha (verde) → nome + idades → <strong>Salvar</strong> → marque a faixa nos <strong>Pacotes</strong> do passeio → preço em <strong>Preços</strong>.</td></tr>
+                    <tr><td>Escolher e ordenar os "Passeios em Destaque"</td><td><strong>Passeios</strong> → botão <strong>Passeios em Destaque</strong> (topo) → números de posição (1 = primeiro) → Salvar.</td></tr>
+                    <tr><td>Escolher os passeios relacionados de um passeio</td><td><strong>Passeios</strong> → Editar → card <strong>Passeios relacionados</strong> → marque até 4 → Salvar.</td></tr>
+                    <tr><td>Cadastrar todas as rotas/tarifas de transfer de uma vez</td><td><strong>Transfers</strong> → <strong>Importar Planilha</strong> → Baixar modelo → preencher → Importar. <a href="#transfers">Detalhes</a>.</td></tr>
+                    <tr><td>Trocar a foto de uma categoria</td><td><strong>Categorias</strong> → Editar → <strong>Escolher imagem</strong> → aparece "Nova imagem selecionada" → <strong>Salvar Alterações</strong>. JPG/PNG/WebP até 5 MB.</td></tr>
                     <tr><td>Dar acesso ao painel para alguém</td><td>Menu <strong>Usuários</strong> → <strong>+ Novo Usuário</strong>. <a href="#usuarios">Detalhes</a>.</td></tr>
                     <tr><td>Pedir algo à equipe técnica</td><td>Menu <strong>Suporte</strong> → nova demanda. <a href="#suporte">Detalhes</a>.</td></tr>
                 </tbody>
@@ -168,9 +173,10 @@ $sections = [
                     <tr><td><strong>Pacotes por Composição</strong></td><td>Marque "Ativar" só para passeios vendidos por veículo/unidade (ex.: buggy). Cada opção: nome que o cliente vê, total de pessoas, preço total, quantos veículos, nome do veículo, pessoas por veículo. O cliente escolhe quantas pessoas e o site mostra as opções que batem.</td></tr>
                     <tr><td><strong>Acompanhantes</strong></td><td>Para quem vai junto sem fazer a atividade. Marque "Permitir", dê um nome (ex.: "Acompanhante sem nado"), preço e limites.</td></tr>
                     <tr><td><strong>Pacotes</strong></td><td>As modalidades do passeio com as faixas etárias. <a href="#pacotes">Ver seção própria</a>.</td></tr>
+                    <tr><td><strong>Passeios relacionados</strong></td><td>Marque até 4 passeios para aparecer em "Passeios relacionados que podem te interessar" na página deste passeio. Use a caixa de busca para filtrar. Nenhum marcado = o site escolhe passeios da mesma categoria.</td></tr>
                     <tr><td><strong>SEO (Meta Title / Description)</strong></td><td>Texto para o Google. Pode deixar vazio (usa título e descrição curta).</td></tr>
                     <tr><td><strong>Horários por Hotel</strong></td><td>Hotéis e horários de busca. <a href="#hoteis">Ver seção própria</a>. Só aparece depois que o passeio foi salvo uma vez.</td></tr>
-                    <tr><td><strong>Publicação</strong> (direita)</td><td>Status: Rascunho (escondido), Publicado (no site), Desativado (escondido). Dificuldade. "Passeio em Destaque" = aparece na home.</td></tr>
+                    <tr><td><strong>Publicação</strong> (direita)</td><td>Status: Rascunho (escondido), Publicado (no site), Desativado (escondido). Dificuldade. "Passeio em Destaque" = aparece na home e em "Passeios em Destaque" das páginas. "Posição no destaque" = ordem (1 = primeiro). Para ordenar todos juntos: Passeios → botão <strong>Passeios em Destaque</strong> (adicionar, tirar e numerar na mesma tela).</td></tr>
                     <tr><td><strong>Imagem Destacada / Galeria</strong> (direita)</td><td>"Escolher imagem"/"Escolher Imagens". Use fotos JPG/PNG de boa qualidade, de preferência deitadas (horizontais).</td></tr>
                     <tr><td><strong>Pagamento Parcial / % Depósito</strong> (direita)</td><td>Marque para o cliente pagar só um sinal na reserva. Em "% Depósito" coloque o percentual (ex.: 50). Esse número entra no texto "Como reservar e pagar" (<code>{sinal}</code>).</td></tr>
                 </tbody>
@@ -385,6 +391,15 @@ $sections = [
                 <li><strong>Usada em</strong> mostra em quantos pacotes a faixa está.</li>
                 <li><strong>Salvar</strong>.</li>
             </ol>
+            <h4>Criar uma faixa nova</h4>
+            <p>Use quando um passeio tem idades diferentes dos outros (ex.: Criança 3-12 só no Scape Park).</p>
+            <ol class="steps">
+                <li>Na última linha da tabela (fundo verde), escreva o nome (pode repetir, ex.: "Criança") e as idades.</li>
+                <li><strong>Salvar</strong>.</li>
+                <li>Passeios → Editar → card <strong>Pacotes</strong> → marque a faixa nova e desmarque a antiga nesse passeio → Salvar.</li>
+                <li>Passeios → <strong>Preços</strong> → coloque o preço da faixa nova → Salvar preços.</li>
+            </ol>
+            <p><strong>Excluir</strong>: o botão só aparece em faixas que não estão em nenhum pacote. Ex.: tem "Infantil 0-3" e "Bebê 0-3" iguais? Desmarque uma delas em todos os pacotes e depois exclua.</p>
             <div class="help-dont"><strong>Não faça:</strong> trocar o significado de uma faixa (ex.: transformar "Criança" em "Sênior"). Os preços já cadastrados continuariam valendo para ela. Mude só nome e idades.</div>
             <p>Faixas do <strong>transfer</strong> são separadas: Transfers → <strong>Passageiros</strong>.</p>
         </section>
@@ -443,6 +458,15 @@ $sections = [
                         <li>Status Ativo, imagem → Salvar.</li>
                     </ul>
                 </li>
+            </ol>
+            <h4>Importar todas as rotas e tarifas por planilha</h4>
+            <ol class="steps">
+                <li>Transfers → botão <strong>Importar Planilha</strong> → <strong>Baixar modelo</strong>.</li>
+                <li>No Excel, uma linha por tarifa: <em>Veículo | Origem | Destino | Tipo de serviço (Privado/Compartilhado) | Mín pax | Máx pax | Preço USD | Duração min</em>.</li>
+                <li>Nomes de veículo e locais iguais aos cadastrados. Se marcar "Criar automaticamente os locais", os que faltam são criados (com "Aeroporto" no nome viram Aeroporto; os outros, Hotel).</li>
+                <li>Mesma rota com faixas diferentes = várias linhas. Não precisa repetir a volta.</li>
+                <li>Salve .xlsx ou .csv → escolha o arquivo → <strong>Importar</strong>. A mensagem mostra quantas tarifas entraram e quais linhas foram ignoradas (e por quê).</li>
+                <li>"Substituir as tarifas atuais" (marcado) troca as tarifas das rotas que estão na planilha. Rotas fora da planilha não mudam.</li>
             </ol>
             <ul>
                 <li>O site só mostra veículos que têm <strong>rota cadastrada</strong> entre os dois locais escolhidos e <strong>lugar disponível</strong> naquele dia (a capacidade do dia é somada com as reservas).</li>
@@ -719,6 +743,7 @@ $sections = [
                     <tr><td>Transfer não pede horário do voo</td><td>O local do aeroporto não está com Tipo "Aeroporto" em Gerenciar Locais.</td></tr>
                     <tr><td>Pix com valor em reais errado</td><td>Câmbio desatualizado em Políticas e Câmbio.</td></tr>
                     <tr><td>Não vejo algum menu</td><td>Seu perfil não é Admin. Peça para um Admin/Superadmin mudar em Usuários.</td></tr>
+                    <tr><td>Foto (categoria) não troca</td><td>Depois de escolher, confira se apareceu "Nova imagem selecionada" e clique em Salvar. Se aparecer faixa vermelha, ela diz o motivo: arquivo maior que 5 MB, ou formato HEIC (foto de iPhone): converta para JPG.</td></tr>
                     <tr><td>Erro estranho / tela branca</td><td>Abra uma demanda em Suporte com print e o endereço da página.</td></tr>
                 </tbody>
             </table>

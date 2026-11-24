@@ -343,6 +343,8 @@ class TripsController extends Controller
         $reviews = $this->tripModel->getReviews($tripId);
         $rating = $this->tripModel->getAverageRating($tripId);
         $relatedTrips = $this->tripModel->getRelated($tripId);
+        // "Passeios em Destaque" da página: os marcados como destaque, na ordem do painel
+        $featuredTrips = $this->tripModel->getFeatured(4, $tripId);
 
         // FAQs do passeio (primeiro tenta do campo JSON, depois da tabela)
         $tripFaqs = [];
@@ -465,6 +467,7 @@ class TripsController extends Controller
             'googleReviews' => $googleReviews,
             'compositionPackages' => $compositionPackages,
             'tripAvailability' => $tripAvailability,
+            'featuredTrips' => $featuredTrips,
             'pageTitle' => $trip['meta_title'] ?: $trip['title'],
             'metaDescription' => $trip['meta_description'] ?: $trip['short_description'],
             'ogImage' => $tripImage,

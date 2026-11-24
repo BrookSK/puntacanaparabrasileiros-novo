@@ -1,6 +1,7 @@
 <div class="card-header">
     <div class="header-actions">
         <a href="/admin/transfers/veiculos/criar" class="btn btn-primary">+ Novo Veículo</a>
+        <a href="/admin/transfers/importar" class="btn btn-outline">Importar Planilha</a>
         <a href="/admin/transfers/locais" class="btn btn-outline">Gerenciar Locais</a>
         <a href="/admin/transfers/passageiros" class="btn btn-outline">Passageiros</a>
         <a href="/admin/transfers/reservas" class="btn btn-outline">Reservas</a>

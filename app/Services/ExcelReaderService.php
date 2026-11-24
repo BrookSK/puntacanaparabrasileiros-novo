@@ -14,13 +14,14 @@ class ExcelReaderService
      * Lê um arquivo de planilha e retorna os dados como array.
      * Detecta formato pelo extensão.
      */
-    public function read(string $filePath): array
+    public function read(string $filePath, ?string $originalName = null): array
     {
         if (!file_exists($filePath)) {
             throw new \RuntimeException("Arquivo não encontrado: {$filePath}");
         }
 
-        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+        // Upload: o arquivo temporário não tem extensão; usa a do nome original.
+        $extension = strtolower(pathinfo($originalName ?: $filePath, PATHINFO_EXTENSION));
 
         return match ($extension) {
             'xlsx' => $this->readXlsx($filePath),
@@ -145,7 +146,13 @@ class ExcelReaderService
             }
         }
 
-        while (($data = fgetcsv($handle, 0, $separator)) !== false) {
+        while (($data = fgetcsv($handle, 0, $separator, '"', '\\')) !== false) {
+            // Excel salva CSV em ANSI (Windows-1252): converte para UTF-8 e tira o BOM
+            $data = array_map(static function ($v) {
+                $v = (string) $v;
+                if ($v !== '' && !mb_check_encoding($v, 'UTF-8')) $v = mb_convert_encoding($v, 'UTF-8', 'Windows-1252');
+                return preg_replace('/^\xEF\xBB\xBF/', '', $v);
+            }, $data);
             if (!empty(array_filter($data, fn($v) => $v !== '' && $v !== null))) {
                 $rows[] = $data;
             }

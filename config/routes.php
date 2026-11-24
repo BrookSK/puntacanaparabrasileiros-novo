@@ -213,6 +213,10 @@ $router->group(['prefix' => '/admin', 'middleware' => [AuthMiddleware::class, Ad
     $router->get('/passeios/{id}/precos', [AdminTripsController::class, 'pricing'], [], 'admin.trips.pricing');
     $router->post('/passeios/{id}/precos', [AdminTripsController::class, 'savePricing'], [CsrfMiddleware::class], 'admin.trips.pricing.save');
 
+    // Passeios em Destaque (ordem)
+    $router->get('/passeios/destaques', [AdminTripsController::class, 'featured'], [], 'admin.trips.featured');
+    $router->post('/passeios/destaques', [AdminTripsController::class, 'saveFeatured'], [CsrfMiddleware::class], 'admin.trips.featured.save');
+
     // Dias e Horários (dias fechados, datas especiais, horários de saída)
     $router->get('/passeios/{id}/disponibilidade', [\App\Controllers\Admin\TripAvailabilityController::class, 'show'], [], 'admin.trips.availability');
     $router->post('/passeios/{id}/disponibilidade', [\App\Controllers\Admin\TripAvailabilityController::class, 'save'], [CsrfMiddleware::class], 'admin.trips.availability.save');
@@ -220,6 +224,7 @@ $router->group(['prefix' => '/admin', 'middleware' => [AuthMiddleware::class, Ad
     // Faixas etárias (categorias de viajante: Adulto, Criança, Infantil...)
     $router->get('/faixas-etarias', [\App\Controllers\Admin\TravelerCategoriesController::class, 'index'], [], 'admin.traveler_categories.index');
     $router->post('/faixas-etarias', [\App\Controllers\Admin\TravelerCategoriesController::class, 'save'], [CsrfMiddleware::class], 'admin.traveler_categories.save');
+    $router->post('/faixas-etarias/{id}/excluir', [\App\Controllers\Admin\TravelerCategoriesController::class, 'destroy'], [CsrfMiddleware::class], 'admin.traveler_categories.destroy');
 
     // Políticas comerciais e câmbio
     $router->get('/politicas', [\App\Controllers\Admin\PoliciesController::class, 'index'], [], 'admin.policies.index');
@@ -271,6 +276,10 @@ $router->group(['prefix' => '/admin', 'middleware' => [AuthMiddleware::class, Ad
     $router->get('/transfers/veiculos/{id}/editar', [AdminTransfersController::class, 'editVehicle'], [], 'admin.transfers.vehicles.edit');
     $router->post('/transfers/veiculos/{id}/editar', [AdminTransfersController::class, 'updateVehicle'], [CsrfMiddleware::class], 'admin.transfers.vehicles.update');
     $router->post('/transfers/veiculos/{id}/excluir', [AdminTransfersController::class, 'deleteVehicle'], [CsrfMiddleware::class], 'admin.transfers.vehicles.delete');
+    $router->get('/transfers/importar', [AdminTransfersController::class, 'importForm'], [], 'admin.transfers.import');
+    $router->get('/transfers/importar/modelo', [AdminTransfersController::class, 'importTemplate'], [], 'admin.transfers.import.template');
+    $router->post('/transfers/importar', [AdminTransfersController::class, 'import'], [CsrfMiddleware::class], 'admin.transfers.import.post');
+    $router->get('/passeios/horarios-modelo', [AdminSchedulesController::class, 'template'], [], 'admin.schedules.template');
     $router->get('/transfers/locais', [AdminTransfersController::class, 'locations'], [], 'admin.transfers.locations');
     $router->post('/transfers/locais/criar', [AdminTransfersController::class, 'storeLocation'], [CsrfMiddleware::class], 'admin.transfers.locations.store');
     $router->post('/transfers/locais/{id}/editar', [AdminTransfersController::class, 'updateLocation'], [CsrfMiddleware::class], 'admin.transfers.locations.update');

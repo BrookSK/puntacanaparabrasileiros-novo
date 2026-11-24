@@ -63,6 +63,8 @@ class TripsController extends Controller
             'trip' => null,
             'categories' => $categories,
             'travelerCategories' => $travelerCategories,
+            'allTrips' => $this->db->fetchAll("SELECT id, title, status FROM trips ORDER BY title ASC"),
+            'relatedFeatureReady' => $this->columnExists('trips', 'related_trip_ids'),
             'itinerary' => [],
             'pageTitle' => 'Novo Passeio',
         ], 'admin');
@@ -94,6 +96,7 @@ class TripsController extends Controller
         $data['companion_max_per_participant'] = !empty($data['companion_max_per_participant']) ? (int) $data['companion_max_per_participant'] : null;
         $data['companion_max_total'] = !empty($data['companion_max_total']) ? (int) $data['companion_max_total'] : null;
         $data['featured'] = isset($data['featured']) ? 1 : 0;
+        $data = $this->applyFeaturedAndRelated($data, $request);
 
         // min_pax / max_pax: campos numéricos que podem vir vazios do form.
         // Vazio vira NULL (sem limite) para não quebrar a coluna do banco.
@@ -218,6 +221,8 @@ class TripsController extends Controller
             'extraServices' => $extraServices,
             'fixedDates' => $fixedDates,
             'travelerCategories' => $travelerCategories,
+            'allTrips' => $this->db->fetchAll("SELECT id, title, status FROM trips WHERE id != ? ORDER BY title ASC", [$id]),
+            'relatedFeatureReady' => $this->columnExists('trips', 'related_trip_ids'),
             'tripHotels' => $tripHotels,
             'compositionPackages' => $compositionPackages,
             'pageTitle' => 'Editar: ' . $trip['title'],
@@ -266,6 +271,7 @@ class TripsController extends Controller
         $data['companion_max_per_participant'] = !empty($data['companion_max_per_participant']) ? (int) $data['companion_max_per_participant'] : null;
         $data['companion_max_total'] = !empty($data['companion_max_total']) ? (int) $data['companion_max_total'] : null;
         $data['featured'] = isset($data['featured']) ? 1 : 0;
+        $data = $this->applyFeaturedAndRelated($data, $request);
 
         // min_pax / max_pax: campos numéricos que podem vir vazios do form.
         // Vazio vira NULL (sem limite) para não quebrar a coluna do banco.
@@ -970,6 +976,78 @@ class TripsController extends Controller
         $packages = $request->input('composition_packages', []);
         $compositionModel = new \App\Models\TripCompositionPackage();
         $compositionModel->syncForTrip($tripId, $packages);
+    }
+
+    /**
+     * Posição em "Passeios em Destaque" e passeios relacionados escolhidos à mão.
+     * Só grava se as colunas já existirem (migration 037).
+     */
+    private function applyFeaturedAndRelated(array $data, Request $request): array
+    {
+        if ($this->columnExists('trips', 'featured_order')) {
+            $pos = trim((string) $request->input('featured_order', ''));
+            $data['featured_order'] = ($pos !== '' && ctype_digit($pos)) ? (int) $pos : null;
+        }
+        if ($this->columnExists('trips', 'related_trip_ids') && $request->input('related_present')) {
+            $ids = array_values(array_unique(array_filter(array_map('intval', (array) $request->input('related_trip_ids', [])), fn($v) => $v > 0)));
+            $data['related_trip_ids'] = $ids ? json_encode($ids) : null;
+        }
+        return $data;
+    }
+
+    private function columnExists(string $table, string $column): bool
+    {
+        static $cache = [];
+        $k = $table . '.' . $column;
+        if (!array_key_exists($k, $cache)) {
+            try {
+                $this->db->fetchColumn("SELECT `{$column}` FROM `{$table}` LIMIT 1");
+                $cache[$k] = true;
+            } catch (\Throwable $e) {
+                $cache[$k] = false;
+            }
+        }
+        return $cache[$k];
+    }
+
+    /** Tela "Passeios em Destaque": ordenar todos de uma vez. */
+    public function featured(Request $request, Response $response): void
+    {
+        $ready = $this->columnExists('trips', 'featured_order');
+        $trips = $this->db->fetchAll(
+            "SELECT id, title, status, featured_image" . ($ready ? ", featured_order" : "") . " FROM trips WHERE featured = 1 ORDER BY "
+            . ($ready ? "featured_order IS NULL, featured_order ASC, " : "") . "sort_order DESC, created_at DESC"
+        );
+        $others = $this->db->fetchAll("SELECT id, title FROM trips WHERE featured = 0 AND status = 'published' ORDER BY title ASC");
+        $this->view('admin/trips/featured', [
+            'trips' => $trips,
+            'others' => $others,
+            'ready' => $ready,
+            'pageTitle' => 'Passeios em Destaque',
+        ], 'admin');
+    }
+
+    public function saveFeatured(Request $request, Response $response): void
+    {
+        if (!$this->columnExists('trips', 'featured_order')) {
+            $this->flash('error', 'O banco ainda não foi atualizado (migration 037).');
+            $this->redirect('/admin/passeios/destaques');
+            return;
+        }
+        foreach ((array) $request->input('order', []) as $id => $pos) {
+            $pos = trim((string) $pos);
+            $this->db->update('trips', ['featured_order' => ctype_digit($pos) ? (int) $pos : null], 'id = ?', [(int) $id]);
+        }
+        foreach ((array) $request->input('remove', []) as $id) {
+            $this->db->update('trips', ['featured' => 0, 'featured_order' => null], 'id = ?', [(int) $id]);
+        }
+        $add = (int) $request->input('add_trip_id', 0);
+        if ($add > 0) {
+            $max = (int) $this->db->fetchColumn("SELECT COALESCE(MAX(featured_order), 0) FROM trips WHERE featured = 1");
+            $this->db->update('trips', ['featured' => 1, 'featured_order' => $max + 1], 'id = ?', [$add]);
+        }
+        $this->flash('success', 'Passeios em destaque salvos! O site já mostra a nova ordem.');
+        $this->redirect('/admin/passeios/destaques');
     }
 
     /**
