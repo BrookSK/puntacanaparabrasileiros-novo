@@ -27,6 +27,11 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
     ExpiresByType application/font-woff2 "access plus 1 year"
 </IfModule>
 
+# Imagens migradas do WordPress (/uploads/wp/): se pedirem uma variação de tamanho
+# do WordPress (ex.: foto-300x199.jpg ou foto-scaled.jpg) que não existe, entrega a original.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^uploads/wp/(.+)-(?:\d+x\d+|scaled)\.(jpe?g|png|webp|gif)$ uploads/wp/$1.$2 [NC,L]
+
 # Se o arquivo ou diretório existir, entrega direto (assets, imagens, etc.)
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d

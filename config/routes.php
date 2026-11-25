@@ -230,6 +230,10 @@ $router->group(['prefix' => '/admin', 'middleware' => [AuthMiddleware::class, Ad
     $router->get('/politicas', [\App\Controllers\Admin\PoliciesController::class, 'index'], [], 'admin.policies.index');
     $router->post('/politicas', [\App\Controllers\Admin\PoliciesController::class, 'save'], [CsrfMiddleware::class], 'admin.policies.save');
 
+    // Manutenção: imagens do WordPress antigo → /uploads/wp
+    $router->get('/manutencao/imagens-wordpress', [\App\Controllers\Admin\WpImagesController::class, 'index'], [], 'admin.wp_images');
+    $router->post('/manutencao/imagens-wordpress', [\App\Controllers\Admin\WpImagesController::class, 'apply'], [CsrfMiddleware::class], 'admin.wp_images.apply');
+
     // Como usar (tutorial do painel)
     $router->get('/como-usar', [\App\Controllers\Admin\HelpController::class, 'index'], [], 'admin.help.index');
 
