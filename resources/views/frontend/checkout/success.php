@@ -21,12 +21,21 @@
             <?php if (!empty($booking)): ?>
             <!-- Título -->
             <h2 style="font-size:26px;font-weight:700;color:#1f2937;margin-bottom:8px;">Obrigado, <?= e($booking['billing_first_name'] ?? 'Cliente') ?>!</h2>
+            <?php $isPending = ($booking['status'] ?? '') === 'pending'; ?>
+            <?php if ($isPending): ?>
+            <p style="font-size:15px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px 16px;margin-bottom:28px;line-height:1.6;">Recebemos o seu pedido, mas o <strong>pagamento ainda não foi confirmado</strong>. Nenhum voucher foi emitido. Se você já pagou, aguarde alguns minutos ou fale com a gente no WhatsApp informando o número da reserva.</p>
+            <?php else: ?>
             <p style="font-size:15px;color:#6b7280;margin-bottom:36px;line-height:1.6;">Sua reserva foi confirmada com sucesso.<br>Você receberá todos os detalhes por e-mail.</p>
+            <?php endif; ?>
 
             <!-- Resumo -->
             <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;margin-bottom:28px;text-align:left;">
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 24px;background:#f3f4f6;border-bottom:1px solid #e5e7eb;">
+                    <?php if ($isPending): ?>
+                    <span style="background:#fef3c7;color:#92400e;font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;">Aguardando pagamento</span>
+                    <?php else: ?>
                     <span style="background:#d1fae5;color:#065f46;font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;">Confirmada</span>
+                    <?php endif; ?>
                     <span style="font-size:13px;color:#6b7280;font-weight:500;"><?= e($booking['booking_number']) ?></span>
                 </div>
                 <div style="padding:12px 24px;">

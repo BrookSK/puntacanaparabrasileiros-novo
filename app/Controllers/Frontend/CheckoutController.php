@@ -84,7 +84,7 @@ class CheckoutController extends Controller
         $appliedCoupon = $this->cartService->getCoupon();
         $couponDiscount = 0.0;
         if ($appliedCoupon && !empty($appliedCoupon['code'])) {
-            $cr = (new CouponService())->validate($appliedCoupon['code'], $summary['grand_total']);
+            $cr = (new CouponService())->validate($appliedCoupon['code'], $summary['grand_total'], $summary);
             if ($cr['valid']) {
                 $couponDiscount = (float) $cr['discount'];
             } else {
@@ -190,7 +190,7 @@ class CheckoutController extends Controller
             $couponCode = null;
             $appliedCoupon = $this->cartService->getCoupon();
             if ($appliedCoupon && !empty($appliedCoupon['code'])) {
-                $couponResult = (new CouponService())->validate($appliedCoupon['code'], $total);
+                $couponResult = (new CouponService())->validate($appliedCoupon['code'], $total, $summary);
                 if ($couponResult['valid']) {
                     $discountAmount = (float) $couponResult['discount'];
                     $couponId = (int) $couponResult['coupon']['id'];

@@ -16,7 +16,7 @@ class Trip extends Model
         'weather_info', 'meeting_point', 'important_notes',
         'departure_time_info', 'return_time_info', 'availability_info',
         'departure_time_start', 'departure_time_end', 'return_time_start', 'return_time_end',
-        'closed_weekdays', 'featured_order', 'related_trip_ids',
+        'closed_weekdays', 'featured_order', 'related_trip_ids', 'list_order',
         'google_place_id', 'google_rating', 'google_reviews_count', 'google_reviews_url',
         'partial_payment_enabled', 'partial_payment_percent',
         'group_discount_enabled', 'group_discount_rules',
@@ -57,6 +57,27 @@ class Trip extends Model
         );
     }
 
+    private static ?bool $hasListOrder = null;
+
+    /**
+     * Ordem padrão das listagens ("Todas as Experiências"): posição manual
+     * definida no painel (Passeios → Ordem da listagem; 1 = primeiro).
+     * Sem posição vão para o fim, mais novos primeiro.
+     */
+    public static function listOrderSql(string $alias = ''): string
+    {
+        if (self::$hasListOrder === null) {
+            try {
+                \Core\Database::getInstance()->fetchColumn("SELECT list_order FROM trips LIMIT 1");
+                self::$hasListOrder = true;
+            } catch (\Throwable $e) {
+                self::$hasListOrder = false;
+            }
+        }
+        $base = "{$alias}sort_order DESC, {$alias}created_at DESC";
+        return self::$hasListOrder ? "{$alias}list_order IS NULL, {$alias}list_order ASC, {$base}" : $base;
+    }
+
     public function getPublished(int $page = 1, int $perPage = 12, string $orderBy = 'relevancia'): array
     {
         $offset = ($page - 1) * $perPage;
@@ -77,9 +98,9 @@ class Trip extends Model
             $orderMap = [
                 'recente' => 'created_at DESC',
                 'antigo' => 'created_at ASC',
-                'relevancia' => 'sort_order DESC, created_at DESC',
+                'relevancia' => self::listOrderSql(''),
             ];
-            $order = $orderMap[$orderBy] ?? 'sort_order DESC, created_at DESC';
+            $order = $orderMap[$orderBy] ?? self::listOrderSql('');
             $items = $this->db->fetchAll(
                 "SELECT * FROM `{$this->table}` WHERE status = 'published' ORDER BY {$order} LIMIT ? OFFSET ?",
                 [$perPage, $offset]
@@ -137,9 +158,9 @@ class Trip extends Model
             $orderMap = [
                 'recente' => 't.created_at DESC',
                 'antigo' => 't.created_at ASC',
-                'relevancia' => 't.sort_order DESC, t.created_at DESC',
+                'relevancia' => self::listOrderSql('t.'),
             ];
-            $order = $orderMap[$orderBy] ?? 't.sort_order DESC, t.created_at DESC';
+            $order = $orderMap[$orderBy] ?? self::listOrderSql('t.');
             $sql = "SELECT t.* FROM `{$this->table}` t
                     INNER JOIN trip_category_relations tcr ON t.id = tcr.trip_id
                     WHERE tcr.category_id = ? AND t.status = 'published'
@@ -411,9 +432,9 @@ class Trip extends Model
         } else {
             $orderMap = [
                 'recente' => 'ORDER BY t.created_at DESC',
-                'relevancia' => 'ORDER BY t.sort_order DESC, t.created_at DESC',
+                'relevancia' => 'ORDER BY ' . self::listOrderSql('t.'),
             ];
-            $orderSql = $orderMap[$orderBy] ?? 'ORDER BY t.sort_order DESC, t.created_at DESC';
+            $orderSql = $orderMap[$orderBy] ?? 'ORDER BY ' . self::listOrderSql('t.');
         }
 
         // Query principal

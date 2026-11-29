@@ -111,6 +111,8 @@ $sections = [
                     <tr><td>Criar um cupom de desconto</td><td>Menu <strong>Cupons</strong> → <strong>+ Novo Cupom</strong>. <a href="#cupons">Detalhes</a>.</td></tr>
                     <tr><td>Mudar quanto tempo antes do voo o transfer busca</td><td>Padrão geral: <strong>Políticas e Câmbio</strong> → "Horas antes do voo". Por hotel/região: <strong>Transfers → Gerenciar Locais</strong> → Editar → "Busca antes do voo (h)".</td></tr>
                     <tr><td>Criar uma faixa etária nova (idades diferentes num passeio)</td><td>Menu <strong>Faixas Etárias</strong> → última linha (verde) → nome + idades → <strong>Salvar</strong> → marque a faixa nos <strong>Pacotes</strong> do passeio → preço em <strong>Preços</strong>.</td></tr>
+                    <tr><td>Mudar a ordem dos passeios em "Todas as Experiências"</td><td><strong>Passeios</strong> → botão <strong>Ordem da listagem</strong> → arraste as linhas (☰) ou use ▲ ▼ → <strong>Salvar ordem</strong>. O site mostra 3 por linha: para deixar modalidades do mesmo passeio lado a lado, coloque-as em sequência começando na posição 1, 4, 7, 10… (a tela mostra "linha 1", "linha 2").</td></tr>
+                    <tr><td>Cupom que vale só em alguns passeios</td><td><strong>Cupons</strong> → Editar → card <strong>Onde o cupom vale</strong> → "Só nos passeios marcados" → marque os passeios → Salvar. Desmarque "Também dá desconto nos transfers" se não quiser desconto em transfer.</td></tr>
                     <tr><td>Escolher e ordenar os "Passeios em Destaque"</td><td><strong>Passeios</strong> → botão <strong>Passeios em Destaque</strong> (topo) → números de posição (1 = primeiro) → Salvar.</td></tr>
                     <tr><td>Escolher os passeios relacionados de um passeio</td><td><strong>Passeios</strong> → Editar → card <strong>Passeios relacionados</strong> → marque até 4 → Salvar.</td></tr>
                     <tr><td>Cadastrar todas as rotas/tarifas de transfer de uma vez</td><td><strong>Transfers</strong> → <strong>Importar Planilha</strong> → Baixar modelo → preencher → Importar. <a href="#transfers">Detalhes</a>.</td></tr>
@@ -570,6 +572,7 @@ $sections = [
         <!-- ============================================================ -->
         <section class="admin-card help-sec" id="categorias">
             <h3>20. Categorias de passeios</h3>
+            <p>Os cards "Todos os Tipos de Experiências" da página Passeios mostram as categorias <strong>que têm imagem</strong>, na Ordem de Exibição. Trocou a imagem aqui → muda lá.</p>
             <p>Menu <strong>Categorias</strong> → <strong>+ Nova Categoria</strong> ou Editar: Nome, Descrição, Ordem de Exibição (menor aparece primeiro), Imagem. Salvar. Para colocar um passeio na categoria: Passeios → Editar → card Categorias.</p>
             <div class="help-dont">Excluir uma categoria tira os passeios dela, mas não apaga os passeios.</div>
         </section>
@@ -587,6 +590,13 @@ $sections = [
                 <li><strong>Cupom ativo</strong> marcado → Salvar.</li>
             </ol>
             <p>O cliente aplica no carrinho. Para parar um cupom: Editar → desmarque "Cupom ativo".</p>
+            <h4>Cupom só para alguns passeios</h4>
+            <ul>
+                <li>Card <strong>Onde o cupom vale</strong>: "Todos os passeios" ou "Só nos passeios marcados abaixo" (use a busca para achar o passeio).</li>
+                <li>O desconto é calculado só sobre os passeios marcados que estão no carrinho. Ex.: cupom de 10% só na Saona, carrinho com Saona $100 + Coco Bongo $125 → desconto de $10.</li>
+                <li>Se nenhum passeio marcado estiver no carrinho, o cliente vê "Este cupom não vale para os passeios do seu carrinho".</li>
+                <li>"Também dá desconto nos transfers": marcado = o cupom desconta transfers também.</li>
+            </ul>
         </section>
 
         <!-- ============================================================ -->

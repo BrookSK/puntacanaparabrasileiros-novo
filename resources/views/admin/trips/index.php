@@ -1,5 +1,6 @@
 <div class="card-header">
     <div class="header-actions">
+        <a href="/admin/passeios/ordem" class="btn btn-outline">Ordem da listagem</a>
         <a href="/admin/passeios/destaques" class="btn btn-outline">Passeios em Destaque</a>
         <a href="/admin/passeios/criar" class="btn btn-primary">+ Novo Passeio</a>
     </div>

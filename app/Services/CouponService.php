@@ -27,7 +27,7 @@ class CouponService
      *     coupon: array|null
      * }
      */
-    public function validate(string $code, float $subtotal): array
+    public function validate(string $code, float $subtotal, ?array $cartSummary = null): array
     {
         $fail = fn(string $msg) => [
             'valid' => false, 'message' => $msg, 'discount' => 0.0, 'coupon' => null,
@@ -63,7 +63,13 @@ class CouponService
             return $fail('Este cupom exige um pedido mínimo de ' . money((float) $coupon['min_order']) . '.');
         }
 
-        $discount = $this->calculateDiscount($coupon, $subtotal);
+        // Base do desconto: só os itens em que o cupom vale (passeios marcados / transfers)
+        $base = $this->eligibleBase($coupon, $subtotal, $cartSummary);
+        if ($base <= 0) {
+            return $fail('Este cupom não vale para os passeios do seu carrinho.');
+        }
+
+        $discount = $this->calculateDiscount($coupon, $base);
         if ($discount <= 0) {
             return $fail('Este cupom não gera desconto para este pedido.');
         }
@@ -74,6 +80,27 @@ class CouponService
             'discount' => $discount,
             'coupon' => $coupon,
         ];
+    }
+
+    /**
+     * Valor sobre o qual o cupom incide. Cupom sem restrição = subtotal inteiro.
+     * Com restrição (coupons.trip_ids / applies_to_transfers) usa os itens do carrinho.
+     */
+    public function eligibleBase(array $coupon, float $subtotal, ?array $cartSummary): float
+    {
+        $tripIds = !empty($coupon['trip_ids']) ? array_map('intval', (array) json_decode((string) $coupon['trip_ids'], true)) : [];
+        $transfersOk = !array_key_exists('applies_to_transfers', $coupon) || (int) $coupon['applies_to_transfers'] === 1;
+        if (!$tripIds && $transfersOk) return $subtotal;
+        if ($cartSummary === null) return $subtotal;
+
+        $base = 0.0;
+        foreach (($cartSummary['trips'] ?? []) as $t) {
+            if (!$tripIds || in_array((int) ($t['trip_id'] ?? 0), $tripIds, true)) $base += (float) ($t['total'] ?? 0);
+        }
+        if ($transfersOk) {
+            foreach (($cartSummary['transfers'] ?? []) as $tr) $base += (float) ($tr['total'] ?? $tr['price'] ?? 0);
+        }
+        return min(round($base, 2), $subtotal);
     }
 
     /**

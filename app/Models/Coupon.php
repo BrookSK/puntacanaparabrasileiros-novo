@@ -11,6 +11,7 @@ class Coupon extends Model
     protected array $fillable = [
         'code', 'description', 'type', 'value', 'affiliate_id',
         'min_order', 'max_uses', 'used_count', 'starts_at', 'expires_at', 'active',
+        'trip_ids', 'applies_to_transfers',
     ];
 
     /**

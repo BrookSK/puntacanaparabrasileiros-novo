@@ -272,7 +272,7 @@ class CartController extends Controller
             return;
         }
 
-        $result = (new CouponService())->validate($code, $subtotal);
+        $result = (new CouponService())->validate($code, $subtotal, $this->cartService->getSummary());
 
         if (!$result['valid']) {
             $this->cartService->clearCoupon();

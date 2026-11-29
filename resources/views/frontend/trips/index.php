@@ -13,24 +13,32 @@
     <div class="container">
         <h2 class="section-title">Todos os Tipos de Experiências</h2>
         <div class="categorias-cards-grid">
-            <a href="/passeios/categoria/passeios-de-barco" class="categoria-card-lg">
-                <img src="/uploads/wp/2025/11/WhatsApp-Image-2025-11-14-at-08.50.25-990x490.jpeg" alt="Praia e Barco" loading="lazy">
+            <?php
+            // Cards de categoria: imagem e ordem vêm do painel (Admin → Categorias).
+            // Os 3 cards originais servem de fallback para categoria sem imagem cadastrada.
+            $catFallback = [
+                'passeios-de-barco' => ['Praia e Barco', '/uploads/wp/2025/11/WhatsApp-Image-2025-11-14-at-08.50.25-990x490.jpeg'],
+                'familia' => ['Adequado para crianças', '/uploads/wp/2025/05/972359ab-cc9a-4b24-847a-01fbf11ff36b-990x490.jpeg'],
+                'cultural' => ['Passeio pela cidade', '/uploads/wp/2025/05/IMG-20250527-WA0044-990x490.jpg'],
+            ];
+            $catCards = [];
+            foreach (($categories ?? []) as $c) {
+                $slug = (string) ($c['slug'] ?? '');
+                $img = !empty($c['image']) ? $c['image'] : ($catFallback[$slug][1] ?? '');
+                if ($img === '') continue;
+                $catCards[] = ['slug' => $slug, 'name' => $c['name'], 'img' => $img, 'order' => (int) ($c['sort_order'] ?? 0)];
+            }
+            if (!$catCards) foreach ($catFallback as $slug => [$n, $i]) $catCards[] = ['slug' => $slug, 'name' => $n, 'img' => $i, 'order' => 0];
+            usort($catCards, fn($x, $y) => $x['order'] <=> $y['order']);
+            ?>
+            <?php foreach ($catCards as $cc): ?>
+            <a href="/passeios/categoria/<?= e($cc['slug']) ?>" class="categoria-card-lg">
+                <img src="<?= e($cc['img']) ?>" alt="<?= e($cc['name']) ?>" loading="lazy">
                 <div class="categoria-card-overlay">
-                    <span class="categoria-card-name">Praia e Barco &rarr;</span>
+                    <span class="categoria-card-name"><?= e($cc['name']) ?> &rarr;</span>
                 </div>
             </a>
-            <a href="/passeios/categoria/familia" class="categoria-card-lg">
-                <img src="/uploads/wp/2025/05/972359ab-cc9a-4b24-847a-01fbf11ff36b-990x490.jpeg" alt="Adequado para crianças" loading="lazy">
-                <div class="categoria-card-overlay">
-                    <span class="categoria-card-name">Adequado para crianças &rarr;</span>
-                </div>
-            </a>
-            <a href="/passeios/categoria/cultural" class="categoria-card-lg">
-                <img src="/uploads/wp/2025/05/IMG-20250527-WA0044-990x490.jpg" alt="Passeio pela cidade" loading="lazy">
-                <div class="categoria-card-overlay">
-                    <span class="categoria-card-name">Passeio pela cidade &rarr;</span>
-                </div>
-            </a>
+            <?php endforeach; ?>
         </div>
     </div>
 </section>

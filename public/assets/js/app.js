@@ -1393,8 +1393,18 @@
                 document.getElementById('checkoutLoading').style.display = 'flex';
                 paypalContainer.style.display = 'none';
                 ajax('/api/webhook/payment', { body: JSON.stringify({ gateway: 'paypal', payment_id: response.payment_id, transaction_id: data.orderID }) })
-                    .then(function() { window.location = '/checkout/sucesso/' + response.booking_number; })
-                    .catch(function() { window.location = '/checkout/sucesso/' + response.booking_number; });
+                    .then(function(r) {
+                        if (r && r.success) { window.location = '/checkout/sucesso/' + response.booking_number; return; }
+                        // Cobrança NÃO concluída: não mostra "reserva confirmada"
+                        document.getElementById('checkoutLoading').style.display = 'none';
+                        document.getElementById('paymentContainer').style.display = 'block';
+                        toast((r && r.error) || 'O pagamento não foi concluído no PayPal. Nenhum valor foi cobrado. Tente novamente.', 'error');
+                    })
+                    .catch(function() {
+                        document.getElementById('checkoutLoading').style.display = 'none';
+                        document.getElementById('paymentContainer').style.display = 'block';
+                        toast('Erro ao confirmar o pagamento. Se o valor aparecer no seu PayPal, fale conosco no WhatsApp.', 'error');
+                    });
             },
             onCancel: function() {
                 toast('Pagamento cancelado. Tente novamente.', 'warning');
@@ -1409,12 +1419,47 @@
         }).render('#paypalButtonContainer');
     }
 
+    // ----- Stripe: campo de cartão (Card Element) -----
+    let stripeInstance = null, stripeCard = null;
+    window.mountStripeCard = function() {
+        if (stripeCard || typeof Stripe === 'undefined') return;
+        const key = typeof CHECKOUT_CONFIG !== 'undefined' ? CHECKOUT_CONFIG.stripePublishableKey : '';
+        const el = document.getElementById('stripeCardElement');
+        if (!key || !el) return;
+        stripeInstance = Stripe(key);
+        stripeCard = stripeInstance.elements().create('card', { hidePostalCode: true, style: { base: { fontSize: '16px' } } });
+        stripeCard.mount(el);
+        stripeCard.on('change', ev => {
+            const err = document.getElementById('stripeCardError');
+            if (err) err.textContent = ev.error ? ev.error.message : '';
+        });
+    };
+    if (document.querySelector('input[name="gateway"][value="stripe"]:checked')) window.mountStripeCard();
+
     function handleStripePayment(response) {
-        if (typeof Stripe === 'undefined') { alert('Stripe não carregado.'); return; }
-        const stripe = Stripe(typeof CHECKOUT_CONFIG !== 'undefined' ? CHECKOUT_CONFIG.stripePublishableKey : '');
-        stripe.confirmCardPayment(response.stripe_client_secret).then(result => {
-            if (result.error) { document.getElementById('checkoutLoading').style.display = 'none'; toast(result.error.message, 'error'); }
-            else { window.location = '/checkout/sucesso/' + response.booking_number; }
+        window.mountStripeCard();
+        if (!stripeInstance || !stripeCard) {
+            document.getElementById('checkoutLoading').style.display = 'none';
+            toast('Não foi possível carregar o pagamento com cartão. Recarregue a página.', 'error');
+            return;
+        }
+        const f = document.getElementById('checkoutForm');
+        const val = n => (f.querySelector('[name="' + n + '"]')?.value || '').trim();
+        stripeInstance.confirmCardPayment(response.stripe_client_secret, {
+            payment_method: {
+                card: stripeCard,
+                billing_details: { name: (val('first_name') + ' ' + val('last_name')).trim(), email: val('email'), phone: val('phone') || undefined }
+            }
+        }).then(result => {
+            if (result.error) {
+                document.getElementById('checkoutLoading').style.display = 'none';
+                toast(result.error.message || 'Cartão recusado.', 'error');
+                return;
+            }
+            // Cobrança aprovada: confirma no servidor (marca como pago e envia vouchers/avisos)
+            const intentId = result.paymentIntent && result.paymentIntent.id;
+            ajax('/api/webhook/payment', { body: JSON.stringify({ gateway: 'stripe', payment_id: response.payment_id, transaction_id: intentId }) })
+                .finally(() => { window.location = '/checkout/sucesso/' + response.booking_number; });
         });
     }
 })();

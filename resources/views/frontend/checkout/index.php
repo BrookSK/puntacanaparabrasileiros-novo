@@ -331,6 +331,16 @@
                         </label>
                     </div>
 
+                    <!-- Cartão (Stripe): campo seguro do Stripe para o cliente digitar o cartão -->
+                    <?php if (!empty($stripePublishableKey)): ?>
+                    <div id="stripeCardBox" class="checkout-section" style="display:none;">
+                        <h3>Dados do cartão</h3>
+                        <div id="stripeCardElement" style="padding:14px;border:1.5px solid #d1d5db;border-radius:8px;background:#fff;"></div>
+                        <small id="stripeCardError" style="display:block;color:#dc2626;margin-top:6px;"></small>
+                        <small style="display:block;color:#6b7280;margin-top:6px;">Pagamento processado com segurança pelo Stripe. Não guardamos os dados do cartão.</small>
+                    </div>
+                    <?php endif; ?>
+
                     <!-- Botão -->
                     <div id="paymentContainer" class="checkout-submit" style="display:none;">
                         <button type="submit" id="submitBtn" class="btn btn-primary btn-block btn-lg">
@@ -585,6 +595,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (gateway === 'pix') { cpfInput.setAttribute('required', 'required'); }
                 else { cpfInput.removeAttribute('required'); }
             }
+        }
+
+        // Cartão (Stripe): mostra o campo do cartão só quando Stripe está selecionado
+        const stripeBox = document.getElementById('stripeCardBox');
+        if (stripeBox) {
+            stripeBox.style.display = gateway === 'stripe' ? 'block' : 'none';
+            if (gateway === 'stripe' && typeof window.mountStripeCard === 'function') window.mountStripeCard();
         }
 
         // Atualizar visual das opções

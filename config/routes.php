@@ -213,6 +213,10 @@ $router->group(['prefix' => '/admin', 'middleware' => [AuthMiddleware::class, Ad
     $router->get('/passeios/{id}/precos', [AdminTripsController::class, 'pricing'], [], 'admin.trips.pricing');
     $router->post('/passeios/{id}/precos', [AdminTripsController::class, 'savePricing'], [CsrfMiddleware::class], 'admin.trips.pricing.save');
 
+    // Ordem da listagem "Todas as Experiências"
+    $router->get('/passeios/ordem', [AdminTripsController::class, 'listOrder'], [], 'admin.trips.list_order');
+    $router->post('/passeios/ordem', [AdminTripsController::class, 'saveListOrder'], [CsrfMiddleware::class], 'admin.trips.list_order.save');
+
     // Passeios em Destaque (ordem)
     $router->get('/passeios/destaques', [AdminTripsController::class, 'featured'], [], 'admin.trips.featured');
     $router->post('/passeios/destaques', [AdminTripsController::class, 'saveFeatured'], [CsrfMiddleware::class], 'admin.trips.featured.save');

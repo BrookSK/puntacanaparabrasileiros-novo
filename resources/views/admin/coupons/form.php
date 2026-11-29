@@ -70,6 +70,43 @@ $fmtDate = fn($v) => !empty($v) ? date('Y-m-d\TH:i', strtotime($v)) : '';
                     <small class="form-hint">Se vincular, a venda com este cupom gera comissão para o afiliado escolhido.</small>
                 </div>
             </div>
+
+            <!-- Onde o cupom vale -->
+            <?php
+            $scopeIds = !empty($coupon['trip_ids']) ? array_map('intval', (array) json_decode((string) $coupon['trip_ids'], true)) : [];
+            $scopeTrips = !empty($scopeIds);
+            $appliesTransfers = $isEdit ? (int)($coupon['applies_to_transfers'] ?? 1) === 1 : true;
+            ?>
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <div class="admin-card-icon admin-card-icon-blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg></div>
+                    <div><h3>Onde o cupom vale</h3><p class="admin-card-subtitle">Todos os passeios ou só alguns.</p></div>
+                </div>
+                <?php if (empty($scopeReady)): ?>
+                <p class="text-muted" style="font-size:13px;">Disponível depois que a equipe técnica atualizar o banco (migration 038). Por enquanto o cupom vale para tudo.</p>
+                <?php else: ?>
+                <label class="checkbox-label" style="display:flex;margin-bottom:6px;"><input type="radio" name="scope" value="all" <?= !$scopeTrips ? 'checked' : '' ?>> Todos os passeios</label>
+                <label class="checkbox-label" style="display:flex;margin-bottom:10px;"><input type="radio" name="scope" value="trips" <?= $scopeTrips ? 'checked' : '' ?>> Só nos passeios marcados abaixo</label>
+                <div id="couponTrips" style="<?= $scopeTrips ? '' : 'display:none;' ?>">
+                    <input type="text" class="form-control" id="couponTripFilter" placeholder="Digite para filtrar..." style="margin-bottom:8px;">
+                    <div style="max-height:240px;overflow:auto;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;">
+                        <?php foreach (($trips ?? []) as $t): ?>
+                        <label class="checkbox-label coupon-trip-opt" style="display:flex;margin:4px 0;"><input type="checkbox" name="trip_ids[]" value="<?= (int)$t['id'] ?>" <?= in_array((int)$t['id'], $scopeIds, true) ? 'checked' : '' ?>> <?= e($t['title']) ?></label>
+                        <?php endforeach; ?>
+                    </div>
+                    <small class="form-hint">O desconto é calculado só sobre os passeios marcados que estão no carrinho. Sem nenhum deles no carrinho, o cupom não é aceito.</small>
+                </div>
+                <label class="checkbox-label" style="display:flex;margin-top:12px;"><input type="checkbox" name="applies_to_transfers" value="1" <?= $appliesTransfers ? 'checked' : '' ?>> Também dá desconto nos transfers</label>
+                <script>
+                (function(){
+                    var box = document.getElementById('couponTrips');
+                    document.querySelectorAll('input[name="scope"]').forEach(function(r){ r.addEventListener('change', function(){ box.style.display = this.value === 'trips' ? '' : 'none'; }); });
+                    var f = document.getElementById('couponTripFilter');
+                    f.addEventListener('input', function(){ var q = f.value.toLowerCase(); document.querySelectorAll('.coupon-trip-opt').forEach(function(l){ l.style.display = l.textContent.toLowerCase().indexOf(q) !== -1 ? 'flex' : 'none'; }); });
+                })();
+                </script>
+                <?php endif; ?>
+            </div>
         </div>
 
         <!-- Coluna Direita -->

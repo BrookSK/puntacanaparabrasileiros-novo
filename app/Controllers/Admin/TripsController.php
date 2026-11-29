@@ -1010,6 +1010,37 @@ class TripsController extends Controller
         return $cache[$k];
     }
 
+    /** Tela "Ordem da listagem" (Todas as Experiências). */
+    public function listOrder(Request $request, Response $response): void
+    {
+        $ready = $this->columnExists('trips', 'list_order');
+        $trips = $this->db->fetchAll(
+            "SELECT id, title, status, featured_image" . ($ready ? ", list_order" : "") . " FROM trips WHERE status = 'published' ORDER BY "
+            . \App\Models\Trip::listOrderSql('')
+        );
+        $this->view('admin/trips/list-order', [
+            'trips' => $trips,
+            'ready' => $ready,
+            'pageTitle' => 'Ordem da listagem',
+        ], 'admin');
+    }
+
+    public function saveListOrder(Request $request, Response $response): void
+    {
+        if (!$this->columnExists('trips', 'list_order')) {
+            $this->flash('error', 'O banco ainda não foi atualizado (migration 038).');
+            $this->redirect('/admin/passeios/ordem');
+            return;
+        }
+        // "ids" vem na ordem em que as linhas estão na tela (após arrastar)
+        $pos = 1;
+        foreach ((array) $request->input('ids', []) as $id) {
+            $this->db->update('trips', ['list_order' => $pos++], 'id = ?', [(int) $id]);
+        }
+        $this->flash('success', 'Ordem salva! "Todas as Experiências" já mostra os passeios nessa ordem.');
+        $this->redirect('/admin/passeios/ordem');
+    }
+
     /** Tela "Passeios em Destaque": ordenar todos de uma vez. */
     public function featured(Request $request, Response $response): void
     {

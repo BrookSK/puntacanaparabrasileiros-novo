@@ -34,6 +34,8 @@ class CouponsController extends Controller
         $this->view('admin/coupons/form', [
             'coupon' => null,
             'affiliates' => $this->getActiveAffiliates(),
+            'trips' => $this->db->fetchAll("SELECT id, title FROM trips WHERE status = 'published' ORDER BY title ASC"),
+            'scopeReady' => $this->scopeReady(),
             'pageTitle' => 'Novo Cupom',
         ], 'admin');
     }
@@ -76,6 +78,8 @@ class CouponsController extends Controller
         $this->view('admin/coupons/form', [
             'coupon' => $coupon,
             'affiliates' => $this->getActiveAffiliates(),
+            'trips' => $this->db->fetchAll("SELECT id, title FROM trips WHERE status = 'published' ORDER BY title ASC"),
+            'scopeReady' => $this->scopeReady(),
             'pageTitle' => 'Editar Cupom',
         ], 'admin');
     }
@@ -167,6 +171,30 @@ class CouponsController extends Controller
             'starts_at' => $startsAt !== '' ? date('Y-m-d H:i:s', strtotime($startsAt)) : null,
             'expires_at' => $expiresAt !== '' ? date('Y-m-d H:i:s', strtotime($expiresAt)) : null,
             'active' => $request->input('active') ? 1 : 0,
+        ] + $this->collectScope($request);
+    }
+
+    /** Passeios em que o cupom vale (só grava se a migration 038 já rodou). */
+    private function scopeReady(): bool
+    {
+        try {
+            $this->db->fetchColumn("SELECT trip_ids FROM coupons LIMIT 1");
+            return true;
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    private function collectScope(Request $request): array
+    {
+        if (!$this->scopeReady()) return [];
+        $ids = [];
+        if ($request->input('scope', 'all') === 'trips') {
+            $ids = array_values(array_unique(array_filter(array_map('intval', (array) $request->input('trip_ids', [])), fn($v) => $v > 0)));
+        }
+        return [
+            'trip_ids' => $ids ? json_encode($ids) : null,
+            'applies_to_transfers' => $request->input('applies_to_transfers') ? 1 : 0,
         ];
     }
 
