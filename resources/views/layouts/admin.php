@@ -83,6 +83,15 @@
                 <a href="/admin/usuarios" class="nav-item <?= str_starts_with($_SERVER['REQUEST_URI'] ?? '', '/admin/usuarios') ? 'active' : '' ?>">
                     <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span> Usuários
                 </a>
+                <a href="/admin/paginas" class="nav-item <?= str_starts_with($_SERVER['REQUEST_URI'] ?? '', '/admin/paginas') ? 'active' : '' ?>">
+                    <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span> Páginas
+                </a>
+                <a href="/admin/seo" class="nav-item <?= str_starts_with($_SERVER['REQUEST_URI'] ?? '', '/admin/seo') ? 'active' : '' ?>">
+                    <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span> SEO
+                </a>
+                <a href="/admin/emails" class="nav-item <?= str_starts_with($_SERVER['REQUEST_URI'] ?? '', '/admin/emails') ? 'active' : '' ?>">
+                    <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span> E-mails
+                </a>
                 <?php endif; ?>
                 <a href="/admin/suporte" class="nav-item <?= str_starts_with($_SERVER['REQUEST_URI'] ?? '', '/admin/suporte') ? 'active' : '' ?>">
                     <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 11-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg></span> Suporte

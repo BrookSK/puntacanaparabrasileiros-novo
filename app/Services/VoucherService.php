@@ -318,6 +318,22 @@ class VoucherService
             }
         }
 
+        // Cópia do e-mail de vouchers para a equipe (Configurações: voucher_copy_emails,
+        // separados por vírgula; vazio = admin_email). Desliga com voucher_copy_enabled=0.
+        $app = \Core\App::getInstance();
+        if ($app->setting('voucher_copy_enabled', '1') === '1') {
+            $copies = trim((string) $app->setting('voucher_copy_emails', '')) ?: (string) $app->setting('admin_email', '');
+            foreach (array_filter(array_map('trim', explode(',', $copies))) as $copyTo) {
+                if (!filter_var($copyTo, FILTER_VALIDATE_EMAIL) || strcasecmp($copyTo, (string) $booking['billing_email']) === 0) continue;
+                $emailService->sendTemplate(
+                    $copyTo, 'Equipe',
+                    '[Cópia] Vouchers da reserva ' . $booking['booking_number'],
+                    'voucher-email',
+                    ['booking' => $booking, 'vouchers' => $vouchers, 'tripDocuments' => $this->getTripDocuments($bookingId)]
+                );
+            }
+        }
+
         return $sent;
     }
 

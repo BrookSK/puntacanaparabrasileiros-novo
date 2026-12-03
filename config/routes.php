@@ -238,6 +238,23 @@ $router->group(['prefix' => '/admin', 'middleware' => [AuthMiddleware::class, Ad
     $router->get('/manutencao/imagens-wordpress', [\App\Controllers\Admin\WpImagesController::class, 'index'], [], 'admin.wp_images');
     $router->post('/manutencao/imagens-wordpress', [\App\Controllers\Admin\WpImagesController::class, 'apply'], [CsrfMiddleware::class], 'admin.wp_images.apply');
 
+    // E-mails enviados (log, cópia de vouchers, teste, reenvio)
+    $router->get('/emails', [\App\Controllers\Admin\EmailLogController::class, 'index'], [], 'admin.emails');
+    $router->post('/emails/configuracao', [\App\Controllers\Admin\EmailLogController::class, 'saveSettings'], [CsrfMiddleware::class], 'admin.emails.settings');
+    $router->post('/emails/teste', [\App\Controllers\Admin\EmailLogController::class, 'test'], [CsrfMiddleware::class], 'admin.emails.test');
+    $router->post('/emails/reenviar', [\App\Controllers\Admin\EmailLogController::class, 'resend'], [CsrfMiddleware::class], 'admin.emails.resend');
+
+    // Páginas (CMS)
+    $router->get('/paginas', [\App\Controllers\Admin\PagesController::class, 'index'], [], 'admin.pages.index');
+    $router->get('/paginas/criar', [\App\Controllers\Admin\PagesController::class, 'create'], [], 'admin.pages.create');
+    $router->post('/paginas/criar', [\App\Controllers\Admin\PagesController::class, 'store'], [CsrfMiddleware::class], 'admin.pages.store');
+    $router->get('/paginas/{id}/editar', [\App\Controllers\Admin\PagesController::class, 'edit'], [], 'admin.pages.edit');
+    $router->post('/paginas/{id}/editar', [\App\Controllers\Admin\PagesController::class, 'update'], [CsrfMiddleware::class], 'admin.pages.update');
+    $router->post('/paginas/{id}/excluir', [\App\Controllers\Admin\PagesController::class, 'destroy'], [CsrfMiddleware::class], 'admin.pages.destroy');
+    $router->post('/paginas/upload-imagem', [\App\Controllers\Admin\PagesController::class, 'uploadImage'], [CsrfMiddleware::class], 'admin.pages.upload');
+    $router->get('/seo', [\App\Controllers\Admin\PagesController::class, 'seo'], [], 'admin.seo');
+    $router->post('/seo', [\App\Controllers\Admin\PagesController::class, 'saveSeo'], [CsrfMiddleware::class], 'admin.seo.save');
+
     // Como usar (tutorial do painel)
     $router->get('/como-usar', [\App\Controllers\Admin\HelpController::class, 'index'], [], 'admin.help.index');
 

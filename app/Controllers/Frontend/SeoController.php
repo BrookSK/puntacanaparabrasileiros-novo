@@ -72,9 +72,15 @@ class SeoController extends Controller
 
         // Páginas dinâmicas publicadas
         try {
-            $pages = $db->fetchAll("SELECT slug FROM pages WHERE status = 'published'");
+            $pages = $db->fetchAll("SELECT * FROM pages WHERE status = 'published'");
             foreach ($pages as $pg) {
-                $urls[] = ['loc' => $base . '/pagina/' . $pg['slug'], 'priority' => '0.4', 'changefreq' => 'monthly'];
+                if (!empty($pg['noindex'])) continue;
+                $urls[] = [
+                    'loc' => $base . '/pagina/' . $pg['slug'],
+                    'lastmod' => !empty($pg['updated_at']) ? date('Y-m-d', strtotime($pg['updated_at'])) : null,
+                    'priority' => '0.6',
+                    'changefreq' => 'monthly',
+                ];
             }
         } catch (\Throwable $e) {}
 
@@ -105,6 +111,12 @@ class SeoController extends Controller
     {
         $base = site_base_url();
         $out = "User-agent: *\n";
+        if ((string) setting('seo_noindex_site', '0') === '1') {
+            // Admin → SEO → "Esconder o site inteiro do Google"
+            header('Content-Type: text/plain; charset=UTF-8');
+            echo $out . "Disallow: /\n";
+            exit;
+        }
         $out .= "Allow: /\n";
         // Bloqueia áreas que não devem ser indexadas
         $out .= "Disallow: /admin\n";

@@ -685,10 +685,41 @@ class PageController extends Controller
             $this->abort(404, 'Página não encontrada.');
         }
 
+        $base = site_base_url();
+        $pageUrl = $base . '/pagina/' . $page['slug'];
+        $desc = trim((string) ($page['meta_description'] ?? ''));
+        if ($desc === '') {
+            $plain = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $page['content']), ENT_QUOTES, 'UTF-8')));
+            $desc = mb_substr($plain, 0, 160);
+        }
+        $image = ($page['og_image'] ?? '') ?: (($page['cover_image'] ?? '') ?: null);
+        $jsonLd = json_ld([
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Início', 'item' => $base . '/'],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => $page['title'], 'item' => $pageUrl],
+            ],
+        ]) . json_ld(array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'WebPage',
+            'name' => $page['title'],
+            'description' => $desc,
+            'url' => $pageUrl,
+            'image' => $image ? (preg_match('#^https?://#', $image) ? $image : $base . $image) : null,
+            'dateModified' => !empty($page['updated_at']) ? date('c', strtotime($page['updated_at'])) : null,
+            'inLanguage' => 'pt-BR',
+        ]));
+
         $this->view('frontend/pages/show', [
             'page' => $page,
             'pageTitle' => $page['meta_title'] ?: $page['title'],
-            'metaDescription' => $page['meta_description'] ?? '',
+            'metaDescription' => $desc,
+            'ogImage' => $image,
+            'ogType' => 'article',
+            'noindex' => !empty($page['noindex']),
+            'canonicalUrl' => ($page['canonical_url'] ?? '') ?: $pageUrl,
+            'jsonLd' => $jsonLd,
         ], 'app');
     }
 }

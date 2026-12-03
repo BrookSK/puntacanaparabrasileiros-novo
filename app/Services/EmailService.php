@@ -75,7 +75,10 @@ class EmailService
             $headers .= "Reply-To: {$this->fromEmail}\r\n";
             $headers .= "MIME-Version: 1.0\r\n";
             $headers .= "Content-Type: text/html; charset=UTF-8\r\n";
-            return mail($to, $subject, $body, $headers);
+            if (!mail($to, self::encodeHeader($subject), $body, $headers)) {
+                throw new \RuntimeException('Função mail() do servidor recusou o envio (SMTP não configurado em Configurações → E-mail).');
+            }
+            return true;
         }
 
         // Construir mensagem MIME
@@ -162,11 +165,23 @@ class EmailService
         return $response;
     }
 
+    /** Codifica texto com acento para cabeçalho de e-mail (RFC 2047). */
+    private static function encodeHeader(string $text): string
+    {
+        return preg_match('/[^\x20-\x7E]/', $text) ? '=?UTF-8?B?' . base64_encode($text) . '?=' : $text;
+    }
+
     private function buildHeaders(string $to, string $toName, string $subject, string $boundary, bool $hasAttachments): string
     {
-        $headers = "From: {$this->fromName} <{$this->fromEmail}>\r\n";
-        $headers .= "To: {$toName} <{$to}>\r\n";
-        $headers .= "Subject: {$subject}\r\n";
+        // Message-ID, Reply-To e cabeçalhos codificados: sem eles, Outlook/Hotmail,
+        // Yahoo e provedores corporativos costumam descartar ou mandar para spam.
+        $domain = substr(strrchr($this->fromEmail, '@') ?: '@localhost', 1);
+        $replyTo = (string) App::getInstance()->setting('admin_email', '') ?: $this->fromEmail;
+        $headers = "From: " . self::encodeHeader($this->fromName) . " <{$this->fromEmail}>\r\n";
+        $headers .= "To: " . self::encodeHeader($toName) . " <{$to}>\r\n";
+        $headers .= "Reply-To: {$replyTo}\r\n";
+        $headers .= "Subject: " . self::encodeHeader($subject) . "\r\n";
+        $headers .= "Message-ID: <" . bin2hex(random_bytes(12)) . "@{$domain}>\r\n";
         $headers .= "MIME-Version: 1.0\r\n";
         $headers .= "Date: " . date('r') . "\r\n";
 

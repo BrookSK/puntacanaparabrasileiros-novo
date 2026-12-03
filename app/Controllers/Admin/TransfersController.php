@@ -362,19 +362,51 @@ class TransfersController extends Controller
             return;
         }
 
-        $norm = static fn($s) => mb_strtolower(trim(preg_replace('/\s+/u', ' ', (string) $s)));
+        // Comparação tolerante: ignora acentos, maiúsculas, pontuação, "(PUJ)" e palavras como "de/do".
+        // Ex.: "Barceló Bávaro Beach" = "Barcelo Bavaro Beach"; "Aeroporto de Punta Cana" = "Aeroporto Punta Cana (PUJ)".
+        $key = static function ($s): string {
+            $s = preg_replace('/\([^)]*\)/u', ' ', (string) $s);
+            $s = str_replace('&', ' ', $s);
+            $words = array_diff(explode('-', slugify($s)), ['', 'de', 'do', 'da', 'dos', 'das', 'e', 'and', 'the', 'y', 'el', 'la']);
+            return implode('-', $words);
+        };
+        // Veículo: compara só as palavras que identificam o tipo ("Van", "Micro Ônibus", "Ônibus"),
+        // então "Van" = "Transfer Privativo em Van" e "Micro-ônibus" = "Transfer em Micro Ônibus Privativo".
+        $vehKey = static function ($s) use ($key): string {
+            $w = array_diff(explode('-', $key($s)), ['transfer', 'transfers', 'privativo', 'privativa', 'privado', 'privada', 'compartilhado', 'compartilhada', 'em', 'servico', 'veiculo']);
+            sort($w);
+            return implode('-', $w);
+        };
         $vehicles = [];
-        foreach ($this->db->fetchAll("SELECT id, title FROM transfer_vehicles") as $v) $vehicles[$norm($v['title'])] = (int) $v['id'];
+        $vehiclesByKey = [];
+        $vehicleNames = [];
+        foreach ($this->db->fetchAll("SELECT id, title FROM transfer_vehicles") as $v) {
+            $vehicles[$key($v['title'])] = (int) $v['id'];
+            $vehiclesByKey[$vehKey($v['title'])][] = (int) $v['id'];
+            $vehicleNames[] = $v['title'];
+        }
+        $findVehicle = static function (string $name) use ($vehicles, $vehiclesByKey, $key, $vehKey): int {
+            if (isset($vehicles[$key($name)])) return $vehicles[$key($name)];
+            $k = $vehKey($name);
+            if ($k !== '' && isset($vehiclesByKey[$k]) && count($vehiclesByKey[$k]) === 1) return $vehiclesByKey[$k][0];
+            return 0;
+        };
         $locations = [];
-        foreach ($this->db->fetchAll("SELECT id, title FROM transfer_locations") as $l) $locations[$norm($l['title'])] = (int) $l['id'];
+        $usedSlugs = [];
+        foreach ($this->db->fetchAll("SELECT id, title, slug FROM transfer_locations") as $l) {
+            $locations[$key($l['title'])] ??= (int) $l['id'];
+            $locations[$key(str_replace('-', ' ', (string) $l['slug']))] ??= (int) $l['id'];
+            $usedSlugs[(string) $l['slug']] = true;
+        }
 
-        $createLocations = (bool) $request->input('create_locations');
+        $createLocations = (bool) $request->input('create_locations', '1');
         $replace = (bool) $request->input('replace_tariffs', '1');
         $defaultVehicle = (int) $request->input('vehicle_id', 0);
 
         $stats = ['routes' => 0, 'tariffs' => 0, 'locations' => 0];
         $errors = [];
         $touched = [];
+        $missingVehicles = [];
 
         $this->db->beginTransaction();
         try {
@@ -387,22 +419,32 @@ class TransfersController extends Controller
 
                 [$vName, $oName, $dName, $type, $min, $max, $price, $dur] = array_pad($row, 8, '');
 
-                $vehicleId = $vName !== '' ? ($vehicles[$norm($vName)] ?? 0) : $defaultVehicle;
-                if (!$vehicleId) { $errors[] = "Linha {$line}: veículo \"{$vName}\" não existe (cadastre em Transfers → Novo Veículo)."; continue; }
+                $vehicleId = $vName !== '' ? $findVehicle($vName) : $defaultVehicle;
+                if (!$vehicleId) {
+                    $missingVehicles[$vName] = true;
+                    $errors[] = "Linha {$line}: veículo \"{$vName}\" não existe.";
+                    continue;
+                }
 
                 $ids = [];
                 foreach ([$oName, $dName] as $locName) {
                     if ($locName === '') { $ids[] = 0; continue; }
-                    $id = $locations[$norm($locName)] ?? 0;
-                    if (!$id && $createLocations) {
+                    $lk = $key($locName);
+                    $id = $locations[$lk] ?? 0;
+                    if (!$id && $createLocations && $lk !== '') {
+                        // Endereço único: se já existir (mesmo de um local inativo), acrescenta -2, -3...
+                        $baseSlug = slugify($locName) ?: 'local';
+                        $slug = $baseSlug;
+                        for ($n = 2; isset($usedSlugs[$slug]); $n++) $slug = $baseSlug . '-' . $n;
+                        $usedSlugs[$slug] = true;
                         $id = $this->locationModel->create([
-                            'title' => $locName,
-                            'slug' => slugify($locName),
+                            'title' => mb_substr($locName, 0, 255),
+                            'slug' => $slug,
                             'location_type' => preg_match('/aeroporto|airport|\bpuj\b|\bsdq\b/iu', $locName) ? 'airport' : 'hotel',
                             'status' => 1,
                             'sort_order' => 0,
                         ]);
-                        $locations[$norm($locName)] = $id;
+                        $locations[$lk] = $id;
                         $stats['locations']++;
                     }
                     $ids[] = $id;
@@ -462,6 +504,13 @@ class TransfersController extends Controller
 
         $msg = "Importação concluída: {$stats['tariffs']} tarifa(s) em " . count($touched) . " rota(s) ({$stats['routes']} nova(s))"
             . ($stats['locations'] ? ", {$stats['locations']} local(is) criado(s)" : '') . '.';
+        if ($missingVehicles) {
+            // Resumo em vez de centenas de linhas repetidas
+            $errors = array_values(array_filter($errors, static fn($e) => !str_contains($e, 'veículo "')));
+            array_unshift($errors, 'Veículo(s) não encontrado(s): "' . implode('", "', array_keys($missingVehicles)) . '". '
+                . 'Veículos cadastrados: ' . ($vehicleNames ? '"' . implode('", "', $vehicleNames) . '"' : 'nenhum')
+                . '. Cadastre o veículo em Transfers → Novo Veículo ou use um desses nomes na coluna Veículo.');
+        }
         if ($errors) {
             $msg .= ' Linhas ignoradas: ' . implode(' ', array_slice($errors, 0, 15)) . (count($errors) > 15 ? ' (+' . (count($errors) - 15) . ' outras)' : '');
             $this->flash('error', $msg);

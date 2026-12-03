@@ -12,7 +12,9 @@
 <section class="section section-categorias-passeios">
     <div class="container">
         <h2 class="section-title">Todos os Tipos de Experiências</h2>
-        <div class="categorias-cards-grid">
+        <div class="cat-carousel" data-cat-carousel>
+        <button type="button" class="cat-carousel-arrow prev" aria-label="Categorias anteriores" data-dir="-1">&#8249;</button>
+        <div class="categorias-cards-grid" tabindex="0">
             <?php
             // Cards de categoria: imagem e ordem vêm do painel (Admin → Categorias).
             // Os 3 cards originais servem de fallback para categoria sem imagem cadastrada.
@@ -40,8 +42,33 @@
             </a>
             <?php endforeach; ?>
         </div>
+        <button type="button" class="cat-carousel-arrow next" aria-label="Próximas categorias" data-dir="1">&#8250;</button>
+        </div>
     </div>
 </section>
+<script>
+// Carrossel "Todos os Tipos de Experiências": setas rolam uma "página"; arrastar com o dedo é nativo (scroll-snap)
+(function () {
+    document.querySelectorAll('[data-cat-carousel]').forEach(function (root) {
+        var track = root.querySelector('.categorias-cards-grid');
+        var prev = root.querySelector('.prev'), next = root.querySelector('.next');
+        function upd() {
+            var max = track.scrollWidth - track.clientWidth - 2;
+            root.classList.toggle('no-scroll', max <= 0);
+            prev.disabled = track.scrollLeft <= 2;
+            next.disabled = track.scrollLeft >= max;
+        }
+        [prev, next].forEach(function (b) {
+            b.addEventListener('click', function () {
+                track.scrollBy({ left: track.clientWidth * parseInt(b.dataset.dir, 10), behavior: 'smooth' });
+            });
+        });
+        track.addEventListener('scroll', upd, { passive: true });
+        window.addEventListener('resize', upd);
+        upd();
+    });
+})();
+</script>
 
 <!-- Experiências em Destaque -->
 <section class="section section-destaque-passeios">

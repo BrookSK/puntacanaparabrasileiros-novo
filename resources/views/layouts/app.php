@@ -10,17 +10,39 @@
         $seoFullTitle = (mb_stripos($seoTitle, (string)$seoSiteName) !== false)
             ? $seoTitle
             : $seoTitle . ' | ' . $seoSiteName;
+        // Título da página inicial definido em Admin → SEO
+        $seoPath = rtrim((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
+        $seoHomeTitle = trim((string) setting('seo_home_title', ''));
+        if ($seoPath === '' && $seoHomeTitle !== '') {
+            $seoFullTitle = $seoHomeTitle;
+        }
+        $seoMetaDesc = $metaDescription ?? null;
+        if ($seoMetaDesc === '') $seoMetaDesc = null;
+        $seoOpts = [
+            'fullTitle' => $seoFullTitle,
+            'description' => $seoMetaDesc,
+            'image' => ($ogImage ?? null) ?: (setting('seo_default_og_image', '') ?: null),
+            'type' => $ogType ?? 'website',
+            'noindex' => ($noindex ?? false) || setting('seo_noindex_site', '0') === '1',
+        ];
+        if (!empty($canonicalUrl)) $seoOpts['canonical'] = $canonicalUrl;
+        $seoGsc = trim((string) setting('seo_google_verification', ''));
+        $seoBing = trim((string) setting('seo_bing_verification', ''));
+        $seoGtm = trim((string) setting('seo_gtm_id', ''));
+        $seoPixel = trim((string) setting('seo_facebook_pixel_id', ''));
     ?>
     <title><?= e($seoFullTitle) ?></title>
 
     <!-- SEO: description, canonical, Open Graph, Twitter Cards, robots -->
-    <?= seo_meta_tags([
-        'fullTitle' => $seoFullTitle,
-        'description' => $metaDescription ?? null,
-        'image' => $ogImage ?? null,
-        'type' => $ogType ?? 'website',
-        'noindex' => $noindex ?? false,
-    ]) ?>
+    <?= seo_meta_tags($seoOpts) ?>
+    <?php if ($seoGsc !== ''): ?><meta name="google-site-verification" content="<?= e($seoGsc) ?>"><?php endif; ?>
+    <?php if ($seoBing !== ''): ?><meta name="msvalidate.01" content="<?= e($seoBing) ?>"><?php endif; ?>
+    <?php if ($seoGtm !== ''): ?>
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','<?= e($seoGtm) ?>');</script>
+    <?php endif; ?>
+    <?php if ($seoPixel !== ''): ?>
+    <script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','<?= e($seoPixel) ?>');fbq('track','PageView');</script>
+    <?php endif; ?>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="/favicon.ico">
@@ -65,6 +87,7 @@
     <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
 </head>
 <body>
+    <?php if ($seoGtm !== ''): ?><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=<?= e($seoGtm) ?>" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><?php endif; ?>
     <!-- Header -->
     <?= partial('header') ?>
 

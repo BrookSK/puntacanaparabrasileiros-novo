@@ -151,9 +151,11 @@ function json_ld_organization(): string
         'image' => $base . '/assets/images/layout/PUNTA-CANA-1.png',
         'telephone' => '+1 829 458 2170',
         'areaServed' => 'Punta Cana, República Dominicana',
-        'sameAs' => [
-            'https://www.instagram.com/puntacanaparabrasileiros',
-        ],
+        'sameAs' => array_values(array_unique(array_filter([
+            trim((string) setting('seo_instagram_url', '')) ?: 'https://www.instagram.com/puntacanaparabrasileiros',
+            trim((string) setting('seo_facebook_url', '')),
+            trim((string) setting('seo_youtube_url', '')),
+        ]))),
     ]);
 }
 

@@ -21,7 +21,9 @@ $sections = [
     ['id' => 'transfer-horarios', 'title' => 'Transfers: como o cliente informa os horários'],
     ['id' => 'reservas', 'title' => 'Reservas: acompanhar, mudar status, pagamentos'],
     ['id' => 'reserva-manual', 'title' => 'Reserva manual (venda fora do site)'],
-    ['id' => 'vouchers', 'title' => 'Vouchers'],
+    ['id' => 'vouchers', 'title' => 'Vouchers e E-mails (não chegou?)'],
+    ['id' => 'paginas', 'title' => 'Páginas do site (ex.: Ilha Saona)'],
+    ['id' => 'seo', 'title' => 'SEO do site (Google)'],
     ['id' => 'cancelamentos', 'title' => 'Cancelamentos e regras de reembolso'],
     ['id' => 'categorias', 'title' => 'Categorias de passeios'],
     ['id' => 'cupons', 'title' => 'Cupons de desconto'],
@@ -465,7 +467,9 @@ $sections = [
             <ol class="steps">
                 <li>Transfers → botão <strong>Importar Planilha</strong> → <strong>Baixar modelo</strong>.</li>
                 <li>No Excel, uma linha por tarifa: <em>Veículo | Origem | Destino | Tipo de serviço (Privado/Compartilhado) | Mín pax | Máx pax | Preço USD | Duração min</em>.</li>
-                <li>Nomes de veículo e locais iguais aos cadastrados. Se marcar "Criar automaticamente os locais", os que faltam são criados (com "Aeroporto" no nome viram Aeroporto; os outros, Hotel).</li>
+                <li>Nomes de locais: acentos, maiúsculas, "(PUJ)" e "de/do" não importam ("Aeroporto de Punta Cana" encontra "Aeroporto Punta Cana"). Veículo: basta o tipo ("Van", "Micro-ônibus", "Ônibus" encontram "Transfer Privativo em Van" etc.). A tela de importação lista os veículos cadastrados.</li>
+                <li>"Criar automaticamente os locais" já vem marcado: os que faltam são criados (com "Aeroporto" no nome viram Aeroporto; os outros, Hotel), sem erro de endereço repetido.</li>
+                <li>CSV com vírgula ou ponto e vírgula, e a coluna Duração pode ficar vazia.</li>
                 <li>Mesma rota com faixas diferentes = várias linhas. Não precisa repetir a volta.</li>
                 <li>Salve .xlsx ou .csv → escolha o arquivo → <strong>Importar</strong>. A mensagem mostra quantas tarifas entraram e quais linhas foram ignoradas (e por quê).</li>
                 <li>"Substituir as tarifas atuais" (marcado) troca as tarifas das rotas que estão na planilha. Rotas fora da planilha não mudam.</li>
@@ -551,6 +555,45 @@ $sections = [
                 <li><strong>Download</strong>: baixa o PDF (para mandar no WhatsApp).</li>
                 <li><strong>Enviar</strong>: manda por e-mail ao cliente. A coluna "Enviado" mostra se já foi.</li>
             </ul>
+            <h4>Tela E-mails (cliente ou equipe não recebeu)</h4>
+            <p><strong>Onde:</strong> menu <strong>E-mails</strong>.</p>
+            <ul>
+                <li><strong>Cópia dos vouchers para a equipe</strong>: vem ligada. Todo voucher enviado ao cliente também vai para os e-mails que você colocar ali (vazio = e-mail do administrador). Dica: inclua um Gmail.</li>
+                <li><strong>Testar envio</strong>: digite um e-mail e clique. Se "aceitou" mas não chegou, olhe Spam/Lixo eletrônico: o bloqueio é do provedor de quem recebe.</li>
+                <li><strong>Reenviar vouchers</strong>: digite o nº da reserva (ex.: PCB-...) e clique. Vai para o cliente e para a equipe.</li>
+                <li><strong>Lista</strong>: cada e-mail que o sistema tentou mandar. "Enviado" = saiu do sistema. "Falhou" = não saiu, e o motivo aparece ao lado.</li>
+            </ul>
+            <div class="help-dont">Se tudo aparece "Enviado" e mesmo assim não chega em alguns e-mails, peça para a equipe técnica revisar o SPF/DKIM do domínio. Isso fica fora do painel.</div>
+        </section>
+
+        <!-- ============================================================ -->
+        <section class="admin-card help-sec" id="paginas">
+            <h3>Páginas do site (ex.: Ilha Saona)</h3>
+            <p><strong>Onde:</strong> menu <strong>Páginas</strong>. A página fica no endereço <strong>/pagina/nome-da-pagina</strong>.</p>
+            <ol class="steps">
+                <li><strong>+ Nova página</strong> → Título (ex.: "Ilha Saona: guia completo").</li>
+                <li>Escreva o <strong>Conteúdo</strong> ou cole do Word/Google Docs. A barra de cima tem: T1/T2 (títulos), negrito, listas, <strong>🔗 Link</strong>, <strong>🖼 Imagem</strong> (envia do computador), <strong>▶ Vídeo</strong> (cole o link do YouTube ou Vimeo) e <strong>Botão</strong> (ex.: "Reservar agora" levando para o passeio).</li>
+                <li>À direita: <strong>Imagem de capa</strong> (topo da página) e <strong>Botão no fim da página</strong>.</li>
+                <li>Preencha o card <strong>SEO desta página</strong>: título no Google (até 60 letras), descrição (120 a 160), palavra-chave. A prévia mostra como fica no Google e marca ✔/✘ se a palavra-chave aparece no título, descrição e texto.</li>
+                <li>Status <strong>Rascunho</strong> enquanto escreve; troque para <strong>Publicada</strong> e <strong>Salvar página</strong>.</li>
+                <li>Para pôr a página num menu ou botão, use o endereço que aparece no topo da tela de edição.</li>
+            </ol>
+            <div class="help-dont">Não troque o "Endereço (slug)" de uma página já publicada: links antigos e o Google perdem a página. O botão &lt;/&gt; HTML é para quem entende de HTML; scripts colados ali são removidos ao salvar.</div>
+        </section>
+
+        <!-- ============================================================ -->
+        <section class="admin-card help-sec" id="seo">
+            <h3>SEO do site (Google)</h3>
+            <p><strong>Onde:</strong> menu <strong>SEO</strong>. Vale para o site inteiro.</p>
+            <ul>
+                <li><strong>Título e descrição da página inicial</strong>: o que aparece no Google quando procuram o site.</li>
+                <li><strong>Imagem padrão de compartilhamento</strong>: a foto que aparece ao mandar o link no WhatsApp/Facebook (1200×630).</li>
+                <li><strong>Google Search Console</strong>: no Search Console escolha verificar por "Tag HTML", copie a tag, cole aqui e salve. Depois envie o sitemap <strong>/sitemap.xml</strong> lá.</li>
+                <li><strong>Analytics, Tag Manager e Pixel do Facebook</strong>: cole só o ID. O site instala o código sozinho.</li>
+                <li><strong>Redes sociais</strong>: informam ao Google os perfis oficiais da empresa.</li>
+                <li><strong>Esconder o site do Google</strong>: só para site de teste. No site oficial deixe desmarcado.</li>
+            </ul>
+            <p>O SEO de cada passeio fica no próprio passeio; o de cada página, em Páginas. Sitemap, robots.txt, dados estruturados e links canônicos o site já gera sozinho.</p>
         </section>
 
         <!-- ============================================================ -->
@@ -573,6 +616,7 @@ $sections = [
         <section class="admin-card help-sec" id="categorias">
             <h3>20. Categorias de passeios</h3>
             <p>Os cards "Todos os Tipos de Experiências" da página Passeios mostram as categorias <strong>que têm imagem</strong>, na Ordem de Exibição. Trocou a imagem aqui → muda lá.</p>
+            <p>Os cards ficam num carrossel: aparecem 4 no computador, 3 no tablet e 2 no celular. O resto aparece pelas setas ou arrastando com o dedo. Pode cadastrar quantas categorias quiser.</p>
             <p>Menu <strong>Categorias</strong> → <strong>+ Nova Categoria</strong> ou Editar: Nome, Descrição, Ordem de Exibição (menor aparece primeiro), Imagem. Salvar. Para colocar um passeio na categoria: Passeios → Editar → card Categorias.</p>
             <div class="help-dont">Excluir uma categoria tira os passeios dela, mas não apaga os passeios.</div>
         </section>

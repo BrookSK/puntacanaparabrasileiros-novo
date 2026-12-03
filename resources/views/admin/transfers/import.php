@@ -11,7 +11,8 @@
     <ol style="margin:0;padding-left:20px;font-size:13px;color:#334155;line-height:1.7;">
         <li>Clique em <a href="/admin/transfers/importar/modelo"><strong>Baixar modelo</strong></a> e abra no Excel.</li>
         <li>Uma linha por tarifa, com as colunas: <strong>Veículo | Origem | Destino | Tipo de serviço | Mín pax | Máx pax | Preço USD | Duração min</strong>.</li>
-        <li>Os nomes de <strong>Veículo</strong>, <strong>Origem</strong> e <strong>Destino</strong> precisam ser iguais aos cadastrados (maiúsculas/minúsculas não importam). Veículos novos: cadastre antes em Transfers → + Novo Veículo.</li>
+        <li>Os nomes de <strong>Veículo</strong>, <strong>Origem</strong> e <strong>Destino</strong> são comparados sem ligar para acentos, maiúsculas, "(PUJ)" ou "de/do" (ex.: "Barceló Bávaro" = "Barcelo Bavaro"). No veículo basta o tipo: "Van", "Micro-ônibus" ou "Ônibus" encontra "Transfer Privativo em Van" etc. Veículos novos: cadastre antes em Transfers → + Novo Veículo.</li>
+        <li>Pode usar vírgula ou ponto e vírgula como separador do CSV, e a coluna Duração pode ficar vazia.</li>
         <li><strong>Tipo de serviço</strong>: "Privado" ou "Compartilhado".</li>
         <li>Mesma rota com faixas diferentes de passageiros = várias linhas (ex.: 1–4 pax $40; 5–8 pax $60).</li>
         <li>Salve como <strong>.xlsx</strong> ou <strong>.csv</strong>, escolha o arquivo abaixo e clique em <strong>Importar</strong>.</li>
@@ -34,11 +35,12 @@
                 <option value="<?= (int)$v['id'] ?>"><?= e($v['title']) ?></option>
                 <?php endforeach; ?>
             </select>
+            <small class="form-hint">Veículos cadastrados hoje: <?= $vehicles ? e(implode(' · ', array_column($vehicles, 'title'))) : 'nenhum' ?></small>
         </div>
         <input type="hidden" name="replace_tariffs" value="0">
         <label class="checkbox-label" style="display:flex;margin-bottom:8px;"><input type="checkbox" name="replace_tariffs" value="1" checked> Substituir as tarifas atuais das rotas que estão na planilha (recomendado). Rotas que não estão na planilha não mudam.</label>
         <input type="hidden" name="create_locations" value="0">
-        <label class="checkbox-label" style="display:flex;"><input type="checkbox" name="create_locations" value="1"> Criar automaticamente os locais que ainda não existem (nomes com "Aeroporto" viram tipo Aeroporto; os outros viram Hotel. Depois confira em Gerenciar Locais.)</label>
+        <label class="checkbox-label" style="display:flex;"><input type="checkbox" name="create_locations" value="1" checked> Criar automaticamente os locais que ainda não existem (nomes com "Aeroporto" viram tipo Aeroporto; os outros viram Hotel. Depois confira em Gerenciar Locais.)</label>
     </div>
     <div class="form-actions" style="border-top:none;padding-top:0;">
         <button type="submit" class="btn btn-primary">Importar</button>
