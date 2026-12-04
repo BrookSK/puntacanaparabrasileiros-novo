@@ -149,7 +149,7 @@ class AgencyService
      */
     public function generateLink(string $refCode, string $url = '/'): string
     {
-        $baseUrl = rtrim((string) App::getInstance()->setting('site_url', ''), '/');
+        $baseUrl = site_base_url();
         $separator = str_contains($url, '?') ? '&' : '?';
         return $baseUrl . $url . $separator . 'ag=' . rawurlencode($refCode);
     }

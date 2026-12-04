@@ -18,8 +18,7 @@ function setting(string $key, mixed $default = null): mixed
  */
 function url(string $path = '/'): string
 {
-    $baseUrl = setting('site_url', '');
-    return rtrim($baseUrl, '/') . '/' . ltrim($path, '/');
+    return site_base_url() . '/' . ltrim($path, '/');
 }
 
 /**
@@ -58,14 +57,23 @@ function current_url(bool $withQuery = false): string
 }
 
 /**
- * Retorna a URL base do site (a partir da setting site_url, com fallback no host atual).
+ * Retorna a URL base do site a partir do endereço que está sendo acessado agora
+ * (o domínio muda entre teste e produção, então nada fica fixo no código).
+ * Fora de uma requisição web (cron/CLI) usa a setting site_url.
  */
 function site_base_url(): string
 {
+    $host = (string) ($_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? '');
+    $host = trim(explode(',', $host)[0]);
+    if ($host !== '' && preg_match('/^[A-Za-z0-9.\-]+(:\d+)?$/', $host)) {
+        $proto = strtolower(trim(explode(',', (string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''))[0]));
+        $https = $proto !== ''
+            ? $proto === 'https'
+            : ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['SERVER_PORT'] ?? '') == 443);
+        return ($https ? 'https' : 'http') . '://' . $host;
+    }
     $url = (string) setting('site_url', '');
-    if ($url !== '') return rtrim($url, '/');
-    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-    return $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost');
+    return $url !== '' ? rtrim($url, '/') : 'http://localhost';
 }
 
 /**

@@ -88,7 +88,7 @@ class WhatsAppController extends Controller
         }
 
         // Criar na Evolution API
-        $webhookUrl = rtrim($this->setting('site_url', ''), '/') . '/whatsapp/webhook';
+        $webhookUrl = site_base_url() . '/whatsapp/webhook';
         $api = new EvolutionApi($apiUrl, $apiKey, $instanceName);
         $result = $api->createInstance($instanceName, $webhookUrl);
 
@@ -553,7 +553,7 @@ class WhatsAppController extends Controller
         move_uploaded_file($file['tmp_name'], $localPath);
 
         $mediaUrl = "/uploads/whatsapp_media/{$month}/{$uniqueName}";
-        $publicUrl = rtrim($this->setting('site_url', ''), '/') . $mediaUrl;
+        $publicUrl = site_base_url() . $mediaUrl;
 
         // Assinar caption
         $user = $this->currentUser();
@@ -1085,7 +1085,7 @@ class WhatsAppController extends Controller
 
         // Se tem anexo, envia como mídia
         if (!empty($reply['attachment_path'])) {
-            $publicUrl = rtrim($this->setting('site_url', ''), '/') . $reply['attachment_path'];
+            $publicUrl = site_base_url() . $reply['attachment_path'];
             $mime = $reply['attachment_mime'] ?? 'application/octet-stream';
             $mediaType = str_starts_with($mime, 'image') ? 'image' : 
                         (str_starts_with($mime, 'video') ? 'video' : 'document');
@@ -1305,7 +1305,7 @@ class WhatsAppController extends Controller
             return;
         }
 
-        $webhookUrl = rtrim($this->setting('site_url', ''), '/') . '/whatsapp/webhook';
+        $webhookUrl = site_base_url() . '/whatsapp/webhook';
         $api = EvolutionApi::fromInstance($instance);
         $result = $api->setWebhook($webhookUrl);
 
@@ -1647,7 +1647,7 @@ class WhatsAppController extends Controller
 
                 // Se o cliente pediu a lista de passeios, envia o link do catálogo completo.
                 if (!empty($result['catalog'])) {
-                    $siteUrl = rtrim((string) setting('site_url', ''), '/');
+                    $siteUrl = site_base_url();
                     if ($siteUrl !== '') {
                         $catalogUrl = $siteUrl . '/catalogo';
                         $notifier->sendToPhone(

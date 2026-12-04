@@ -1,7 +1,7 @@
 <div style="max-width:600px;margin:0 auto;font-family:'Segoe UI',Arial,sans-serif;color:#1a1a1a;">
     <!-- Header -->
     <div style="background:#f5f5f5;padding:30px;text-align:center;border-radius:10px 10px 0 0;border-bottom:2px solid #E4B505;">
-        <img src="https://puntacananovo.lrvweb.com.br/assets/images/layout/PUNTA-CANA-1.png" alt="Punta Cana para Brasileiros" style="max-height:60px;margin-bottom:12px;">
+        <img src="<?= e(site_base_url()) ?>/assets/images/layout/PUNTA-CANA-1.png" alt="Punta Cana para Brasileiros" style="max-height:60px;margin-bottom:12px;">
         <h1 style="color:#1C2011;font-size:22px;margin:0;">Seus Vouchers</h1>
     </div>
 
@@ -47,7 +47,7 @@
                 <?php endif; ?>
             </strong>
             <span style="display:block;font-size:11px;color:#888;margin-bottom:10px;">Código: <?= e($v['reference_code'] ?? '') ?></span>
-            <a href="https://puntacananovo.lrvweb.com.br/voucher/<?= e($v['reference_code'] ?? '') ?>" style="display:inline-block;padding:8px 18px;background:#1B6F00;color:#fff;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;">Visualizar Voucher</a>
+            <a href="<?= e(site_base_url()) ?>/voucher/<?= e($v['reference_code'] ?? '') ?>" style="display:inline-block;padding:8px 18px;background:#1B6F00;color:#fff;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;">Visualizar Voucher</a>
         </div>
         <?php endforeach; ?>
 
@@ -66,7 +66,7 @@
                         <span style="display:block;font-size:11px;color:#888;margin-top:2px;"><?= e($tDoc['trip_name'] ?? '') ?> • <?= e(strtoupper($tDoc['type'] ?? '')) ?></span>
                     </td>
                     <td style="padding:8px 0;text-align:right;border-bottom:1px solid #fef3c7;">
-                        <a href="https://puntacananovo.lrvweb.com.br<?= e($tDoc['path']) ?>" style="display:inline-block;padding:6px 14px;background:#1B6F00;color:#fff;border-radius:5px;font-size:11px;font-weight:600;text-decoration:none;">⬇ Baixar</a>
+                        <a href="<?= e(site_base_url()) ?><?= e($tDoc['path']) ?>" style="display:inline-block;padding:6px 14px;background:#1B6F00;color:#fff;border-radius:5px;font-size:11px;font-weight:600;text-decoration:none;">⬇ Baixar</a>
                     </td>
                 </tr>
                 <?php endforeach; ?>
@@ -87,8 +87,8 @@
                         <span style="display:block;font-size:11px;color:#888;margin-top:2px;">Regras gerais de uso e contratação dos serviços</span>
                     </td>
                     <td style="padding:8px 0;text-align:right;white-space:nowrap;">
-                        <a href="https://puntacananovo.lrvweb.com.br/termos-e-condicoes" style="display:inline-block;padding:6px 14px;background:#1B6F00;color:#fff;border-radius:5px;font-size:11px;font-weight:600;text-decoration:none;margin-right:6px;">Visualizar</a>
-                        <a href="https://puntacananovo.lrvweb.com.br/termos-e-condicoes/pdf" style="display:inline-block;padding:6px 14px;background:#E4B505;color:#1a1a1a;border-radius:5px;font-size:11px;font-weight:600;text-decoration:none;">⬇ Baixar PDF</a>
+                        <a href="<?= e(site_base_url()) ?>/termos-e-condicoes" style="display:inline-block;padding:6px 14px;background:#1B6F00;color:#fff;border-radius:5px;font-size:11px;font-weight:600;text-decoration:none;margin-right:6px;">Visualizar</a>
+                        <a href="<?= e(site_base_url()) ?>/termos-e-condicoes/pdf" style="display:inline-block;padding:6px 14px;background:#E4B505;color:#1a1a1a;border-radius:5px;font-size:11px;font-weight:600;text-decoration:none;">⬇ Baixar PDF</a>
                     </td>
                 </tr>
                 <tr>
@@ -100,8 +100,8 @@
                         <span style="display:block;font-size:11px;color:#888;margin-top:2px;">Prazos, reembolsos e reagendamentos</span>
                     </td>
                     <td style="padding:8px 0;text-align:right;white-space:nowrap;">
-                        <a href="https://puntacananovo.lrvweb.com.br/politicas-de-cancelamento" style="display:inline-block;padding:6px 14px;background:#1B6F00;color:#fff;border-radius:5px;font-size:11px;font-weight:600;text-decoration:none;margin-right:6px;">Visualizar</a>
-                        <a href="https://puntacananovo.lrvweb.com.br/politicas-de-cancelamento/pdf" style="display:inline-block;padding:6px 14px;background:#E4B505;color:#1a1a1a;border-radius:5px;font-size:11px;font-weight:600;text-decoration:none;">⬇ Baixar PDF</a>
+                        <a href="<?= e(site_base_url()) ?>/politicas-de-cancelamento" style="display:inline-block;padding:6px 14px;background:#1B6F00;color:#fff;border-radius:5px;font-size:11px;font-weight:600;text-decoration:none;margin-right:6px;">Visualizar</a>
+                        <a href="<?= e(site_base_url()) ?>/politicas-de-cancelamento/pdf" style="display:inline-block;padding:6px 14px;background:#E4B505;color:#1a1a1a;border-radius:5px;font-size:11px;font-weight:600;text-decoration:none;">⬇ Baixar PDF</a>
                     </td>
                 </tr>
             </table>

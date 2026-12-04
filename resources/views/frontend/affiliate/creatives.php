@@ -53,7 +53,7 @@
                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:middle;margin-right:3px;"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                                             Baixar
                                         </a>
-                                        <button type="button" class="btn btn-sm btn-outline" onclick="copyAffLink(this)" data-url="<?= e(setting('site_url', 'https://puntacanaparabrasileiros.com')) ?>/?ref=<?= (int)($affiliate['id'] ?? 1) ?>">Copiar Link</button>
+                                        <button type="button" class="btn btn-sm btn-outline" onclick="copyAffLink(this)" data-url="<?= e(site_base_url()) ?>/?ref=<?= (int)($affiliate['id'] ?? 1) ?>">Copiar Link</button>
                                     </div>
                                 </div>
                             </div>

@@ -310,7 +310,7 @@ class PageController extends Controller
                     'email' => $data['email'],
                     'phone' => $data['phone'],
                     'niche' => $data['niche'],
-                    'siteUrl' => $this->setting('site_url', 'https://puntacananovo.lrvweb.com.br'),
+                    'siteUrl' => site_base_url(),
                 ]
             );
         } catch (\Exception $e) {
@@ -434,7 +434,7 @@ class PageController extends Controller
             return;
         }
 
-        $siteUrl = $this->setting('site_url', 'https://puntacananovo.lrvweb.com.br');
+        $siteUrl = site_base_url();
 
         // Notifica o admin por e-mail (template com identidade Punta Cana)
         try {

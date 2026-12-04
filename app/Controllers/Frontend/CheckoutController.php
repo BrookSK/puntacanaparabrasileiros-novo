@@ -564,7 +564,7 @@ class CheckoutController extends Controller
                     'booking'   => $booking,
                     'items'     => $items,
                     'transfers' => $transfers,
-                    'siteUrl'   => $this->setting('site_url', ''),
+                    'siteUrl'   => site_base_url(),
                 ]
             );
         }

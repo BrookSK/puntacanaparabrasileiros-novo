@@ -218,7 +218,7 @@ class AffiliatesController extends Controller
                     [
                         'firstName' => $req['first_name'],
                         'email' => $req['email'],
-                        'siteUrl' => $this->setting('site_url', 'https://puntacananovo.lrvweb.com.br'),
+                        'siteUrl' => site_base_url(),
                     ]
                 );
             } catch (\Exception $e) {
@@ -230,7 +230,7 @@ class AffiliatesController extends Controller
                 (new \App\Services\AffiliateNotifier())->notifyApproved(
                     $req['phone'],
                     $req['first_name'] . ' ' . $req['last_name'],
-                    $this->setting('site_url', 'https://puntacananovo.lrvweb.com.br')
+                    site_base_url()
                 );
             } catch (\Throwable $e) {
                 // Silenciar erro de WhatsApp
@@ -298,7 +298,7 @@ class AffiliatesController extends Controller
                 [
                     'firstName' => $req['first_name'],
                     'adminNotes' => $reason,
-                    'siteUrl' => $this->setting('site_url', 'https://puntacananovo.lrvweb.com.br'),
+                    'siteUrl' => site_base_url(),
                 ]
             );
         } catch (\Exception $e) {

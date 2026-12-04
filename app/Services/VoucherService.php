@@ -76,7 +76,7 @@ class VoucherService
             'logo' => App::getInstance()->setting('voucher_logo', ''),
             'footer_text' => App::getInstance()->setting('voucher_footer_text', ''),
             'instructions' => App::getInstance()->setting('voucher_instructions', ''),
-            'qr_url' => 'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' . urlencode(rtrim(App::getInstance()->setting('site_url', 'https://puntacananovo.lrvweb.com.br'), '/') . '/voucher/' . $reference . '/confirmar'),
+            'qr_url' => 'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' . urlencode(site_base_url() . '/voucher/' . $reference . '/confirmar'),
         ]);
 
         // Salvar arquivo
@@ -143,7 +143,7 @@ class VoucherService
             'reference' => $reference,
             'logo' => App::getInstance()->setting('voucher_logo', ''),
             'footer_text' => App::getInstance()->setting('voucher_footer_text', ''),
-            'qr_url' => 'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' . urlencode(rtrim(App::getInstance()->setting('site_url', 'https://puntacananovo.lrvweb.com.br'), '/') . '/voucher/' . $reference . '/confirmar'),
+            'qr_url' => 'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' . urlencode(site_base_url() . '/voucher/' . $reference . '/confirmar'),
         ]);
 
         $safeRoute = preg_replace('/[^a-z0-9]+/', '-', mb_strtolower(($transfer['origin_title'] ?? '') . '-' . ($transfer['destination_title'] ?? '')));
@@ -361,7 +361,7 @@ class VoucherService
         $evolutionApi = EvolutionApi::fromInstance($instance);
         $phone = EvolutionApi::normalizePhone($booking['billing_phone']);
         $customerName = trim(($booking['billing_first_name'] ?? '') . ' ' . ($booking['billing_last_name'] ?? ''));
-        $siteUrl = rtrim(App::getInstance()->setting('site_url', 'https://puntacananovo.lrvweb.com.br'), '/');
+        $siteUrl = site_base_url();
 
         // ─── MENSAGEM 1: Documentos importantes + boas-vindas ───
         $msg1 = "*Punta Cana para Brasileiros* 🌴\n\n";

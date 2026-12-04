@@ -112,7 +112,7 @@ class CartController extends Controller
         if ($customerEmail) {
             try {
                 $emailService = new \App\Services\EmailService();
-                $siteUrl = rtrim(\Core\App::getInstance()->setting('site_url', 'https://puntacananovo.lrvweb.com.br'), '/');
+                $siteUrl = site_base_url();
                 $html = \Core\View::render('emails/price-change', [
                     'customerName' => $customerName,
                     'changes' => $changes,

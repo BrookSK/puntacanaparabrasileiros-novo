@@ -55,7 +55,7 @@ class PagBankService
                 ],
             ],
             'notification_urls' => [
-                $app->setting('site_url', '') . '/api/webhooks/pagbank',
+                site_base_url() . '/api/webhooks/pagbank',
             ],
         ];
 

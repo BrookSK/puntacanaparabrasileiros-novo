@@ -19,7 +19,7 @@
                     </div>
                     <p class="aff-card-desc">Esta é a sua URL de referência exclusiva. Compartilhe com seu público para ganhar comissões em cada venda realizada.</p>
                     <div class="aff-link-copy-box">
-                        <input type="text" class="form-control aff-link-input" value="<?= e(setting('site_url', 'https://puntacanaparabrasileiros.com')) ?>/?ref=<?= (int)($affiliate['id'] ?? 1) ?>" id="affiliateLink" readonly>
+                        <input type="text" class="form-control aff-link-input" value="<?= e(site_base_url()) ?>/?ref=<?= (int)($affiliate['id'] ?? 1) ?>" id="affiliateLink" readonly>
                         <button type="button" class="btn btn-primary aff-copy-btn" onclick="copyAffLink('affiliateLink')">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
                             Copiar

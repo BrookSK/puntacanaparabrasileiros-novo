@@ -1,7 +1,7 @@
 <div style="max-width:600px;margin:0 auto;font-family:'Segoe UI',Arial,sans-serif;color:#1a1a1a;">
     <!-- Header -->
     <div style="background:#f5f5f5;padding:30px;text-align:center;border-radius:10px 10px 0 0;border-bottom:2px solid #E4B505;">
-        <img src="https://puntacananovo.lrvweb.com.br/assets/images/layout/PUNTA-CANA-1.png" alt="Punta Cana para Brasileiros" style="max-height:60px;margin-bottom:12px;">
+        <img src="<?= e(site_base_url()) ?>/assets/images/layout/PUNTA-CANA-1.png" alt="Punta Cana para Brasileiros" style="max-height:60px;margin-bottom:12px;">
         <h1 style="color:#1C2011;font-size:22px;margin:0;">Atualização de Preço</h1>
     </div>
 
@@ -36,7 +36,7 @@
 
         <!-- CTA -->
         <div style="text-align:center;margin:24px 0;">
-            <a href="<?= e($siteUrl ?? 'https://puntacananovo.lrvweb.com.br') ?>/carrinho" style="background:#1B6F00;color:#fff;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;display:inline-block;">Ver meu carrinho</a>
+            <a href="<?= e($siteUrl ?? site_base_url()) ?>/carrinho" style="background:#1B6F00;color:#fff;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;display:inline-block;">Ver meu carrinho</a>
         </div>
 
         <p style="font-size:13px;color:#666;line-height:1.7;">

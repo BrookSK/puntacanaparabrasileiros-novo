@@ -531,7 +531,7 @@ class SettingsController extends Controller
      */
     private function googleMeetRedirectUri(): string
     {
-        $base = rtrim((string) $this->setting('site_url', ''), '/');
+        $base = site_base_url();
         return $base . '/admin/google-meet/oauth/callback';
     }
 }

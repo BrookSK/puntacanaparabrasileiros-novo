@@ -1,6 +1,6 @@
 <div style="max-width:600px;margin:0 auto;font-family:'Segoe UI',Arial,sans-serif;color:#1a1a1a;">
     <div style="background:#f0fdf4;padding:30px;text-align:center;border-radius:10px 10px 0 0;border-bottom:2px solid #1B6F00;">
-        <img src="https://puntacananovo.lrvweb.com.br/assets/images/layout/PUNTA-CANA-1.png" alt="Punta Cana para Brasileiros" style="max-height:60px;margin-bottom:12px;">
+        <img src="<?= e(site_base_url()) ?>/assets/images/layout/PUNTA-CANA-1.png" alt="Punta Cana para Brasileiros" style="max-height:60px;margin-bottom:12px;">
         <h1 style="color:#1C2011;font-size:22px;margin:0;">Sua agência foi aprovada!</h1>
     </div>
     <div style="background:#fff;padding:30px 40px;border:1px solid #e5e7eb;border-top:none;">
@@ -16,7 +16,7 @@
             </table>
         </div>
         <div style="text-align:center;margin-bottom:24px;">
-            <a href="<?= e($siteUrl ?? 'https://puntacananovo.lrvweb.com.br') ?>/login-agencia" style="display:inline-block;padding:12px 28px;background:#1B6F00;color:#fff;border-radius:6px;font-size:14px;font-weight:600;text-decoration:none;">Acessar Painel da Agência</a>
+            <a href="<?= e($siteUrl ?? site_base_url()) ?>/login-agencia" style="display:inline-block;padding:12px 28px;background:#1B6F00;color:#fff;border-radius:6px;font-size:14px;font-weight:600;text-decoration:none;">Acessar Painel da Agência</a>
         </div>
         <p style="font-size:13px;color:#666;margin-top:20px;line-height:1.7;">
             Dúvidas? Fale conosco pelo WhatsApp: <a href="https://api.whatsapp.com/send?phone=18294582170" style="color:#1B6F00;font-weight:600;">+1 (829) 458-2170</a>

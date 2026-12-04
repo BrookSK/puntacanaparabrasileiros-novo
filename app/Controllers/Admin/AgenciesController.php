@@ -144,7 +144,7 @@ class AgenciesController extends Controller
             $this->db->commit();
 
             // 4) Notificar a agência (e-mail + WhatsApp)
-            $siteUrl = $this->setting('site_url', 'https://puntacananovo.lrvweb.com.br');
+            $siteUrl = site_base_url();
             try {
                 (new \App\Services\EmailService())->sendTemplate(
                     $req['email'],
@@ -200,7 +200,7 @@ class AgenciesController extends Controller
         $requestModel->reject($id, $reason);
 
         // Notificar a agência (e-mail + WhatsApp)
-        $siteUrl = $this->setting('site_url', 'https://puntacananovo.lrvweb.com.br');
+        $siteUrl = site_base_url();
         try {
             (new \App\Services\EmailService())->sendTemplate(
                 $req['email'],

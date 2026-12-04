@@ -147,7 +147,7 @@ class VouchersController extends Controller
     public function regenerateQrCodes(Request $request, Response $response): void
     {
         $vouchersPath = BASE_PATH . '/public/uploads/vouchers/';
-        $siteUrl = rtrim($this->setting('site_url', 'https://puntacananovo.lrvweb.com.br'), '/');
+        $siteUrl = site_base_url();
         $vouchers = $this->db->fetchAll("SELECT id, reference_code, file_path FROM vouchers");
         $count = 0;
 

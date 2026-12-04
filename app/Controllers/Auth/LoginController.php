@@ -122,7 +122,7 @@ class LoginController extends Controller
 
             // Enviar email
             $emailService = new \App\Services\EmailService();
-            $resetUrl = $this->setting('site_url') . '/resetar-senha/' . $token;
+            $resetUrl = site_base_url() . '/resetar-senha/' . $token;
             $emailService->sendTemplate(
                 $email,
                 $user['first_name'],

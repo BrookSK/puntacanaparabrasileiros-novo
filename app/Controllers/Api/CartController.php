@@ -203,7 +203,7 @@ class CartController extends Controller
         if ($subscribed) {
             // Enviar email de confirmação/boas-vindas
             $emailService = new \App\Services\EmailService();
-            $siteUrl = setting('site_url', 'https://puntacanaparabrasileiros.com.br');
+            $siteUrl = site_base_url();
             $emailService->sendTemplate(
                 $email,
                 '',

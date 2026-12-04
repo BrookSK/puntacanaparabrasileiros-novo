@@ -51,7 +51,7 @@ body{font-family:'Segoe UI',Roboto,Arial,sans-serif;color:#1a1a1a;background:#ff
     <!-- Header -->
     <div class="doc-header">
         <div class="doc-header-left">
-            <img src="https://puntacananovo.lrvweb.com.br/assets/images/layout/PUNTA-CANA-1.png" alt="Logo" class="doc-logo">
+            <img src="<?= e(site_base_url()) ?>/assets/images/layout/PUNTA-CANA-1.png" alt="Logo" class="doc-logo">
             <div class="doc-company-info">
                 <h2>Punta Cana para Brasileiros</h2>
                 <p>Oliveira & Ramos SRL — RNC: 1-33-28776-5<br>

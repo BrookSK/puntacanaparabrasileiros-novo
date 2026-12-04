@@ -36,7 +36,7 @@ class VideoCallNotifier
 
     private function siteUrl(): string
     {
-        return rtrim((string) $this->app()->setting('site_url', 'https://puntacananovo.lrvweb.com.br'), '/');
+        return site_base_url();
     }
 
     /**

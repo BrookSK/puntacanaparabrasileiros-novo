@@ -126,7 +126,7 @@ class AffiliateService
      */
     public function generateLink(int $affiliateId, string $url = '/'): string
     {
-        $baseUrl = App::getInstance()->setting('site_url', '');
+        $baseUrl = site_base_url();
         $separator = str_contains($url, '?') ? '&' : '?';
         return $baseUrl . $url . $separator . 'ref=' . $affiliateId;
     }
