@@ -1,0 +1,111 @@
+/app\Controllers\Admin\BookingsController.php:37: $where .= ' AND (booking_number LIKE ? OR billing_email LIKE ? OR billing_first_name LIKE ?)';
+/app\Controllers\Admin\BookingsController.php:361: 'billing_first_name', 'billing_last_name', 'billing_email',
+/app\Controllers\Admin\BookingsController.php:362: 'billing_phone', 'billing_country', 'total', 'notes',
+/app\Controllers\Admin\CancellationsController.php:55: b.billing_first_name, b.billing_last_name, b.billing_email, b.status as booking_status,
+/app\Controllers\Admin\CancellationsController.php:222: $clientEmail = $booking['billing_email'] ?? '';
+/app\Controllers\Admin\CancellationsController.php:223: $clientName = ($booking['billing_first_name'] ?? '') . ' ' . ($booking['billing_last_name'] ?? '');
+/app\Controllers\Admin\CancellationsController.php:292: $clientEmail = $booking['billing_email'] ?? '';
+/app\Controllers\Admin\CancellationsController.php:293: $clientName = ($booking['billing_first_name'] ?? '') . ' ' . ($booking['billing_last_name'] ?? '');
+/app\Controllers\Admin\CancellationsController.php:384: $clientEmail = $booking['billing_email'] ?? '';
+/app\Controllers\Admin\CancellationsController.php:385: $clientName = ($booking['billing_first_name'] ?? '') . ' ' . ($booking['billing_last_name'] ?? '');
+/app\Controllers\Admin\EmailLogController.php:101: $this->flash($ok ? 'success' : 'error', $ok ? "Vouchers da reserva {$number} reenviados para {$booking['billing_email']} (e cópia para a equipe)." : 'Não foi possível enviar. Veja o motivo na
+/app\Controllers\Admin\VouchersController.php:115: $booking = $this->db->fetchOne("SELECT billing_email FROM bookings WHERE id = ?", [(int) $voucher['booking_id']]);
+/app\Controllers\Admin\VouchersController.php:116: $email = $booking['billing_email'] ?? null;
+/app\Controllers\Frontend\AccountController.php:264: $clientEmail = $booking['billing_email'] ?? $user['email'] ?? '';
+/app\Controllers\Frontend\AccountController.php:329: public function billing(Request $request, Response $response): void
+/app\Controllers\Frontend\AccountController.php:335: $this->view('frontend/account/billing', [
+/app\Controllers\Frontend\AccountController.php:341: public function updateBilling(Request $request, Response $response): void
+/app\Controllers\Frontend\AccountController.php:344: $data = $request->only(['billing_first_name', 'billing_last_name', 'billing_email', 'billing_phone', 'billing_address', 'billing_city', 'billing_country']);
+/app\Controllers\Frontend\AccountController.php:349: 'first_name' => $data['billing_first_name'] ?? $user['first_name'],
+/app\Controllers\Frontend\AccountController.php:350: 'last_name' => $data['billing_last_name'] ?? $user['last_name'],
+/app\Controllers\Frontend\AccountController.php:351: 'phone' => $data['billing_phone'] ?? null,
+/app\Controllers\Frontend\AccountController.php:352: 'address' => $data['billing_address'] ?? null,
+/app\Controllers\Frontend\AccountController.php:353: 'city' => $data['billing_city'] ?? null,
+/app\Controllers\Frontend\AccountController.php:354: 'country' => $data['billing_country'] ?? null,
+/app\Controllers\Frontend\AccountController.php:509: $customerName = trim(($booking['billing_first_name'] ?? '') . ' ' . ($booking['billing_last_name'] ?? ''));
+/app\Controllers\Frontend\AccountController.php:549: $customerName = trim(($booking['billing_first_name'] ?? '') . ' ' . ($booking['billing_last_name'] ?? ''));
+/app\Controllers\Frontend\CheckoutController.php:143: // Dados de billing
+/app\Controllers\Frontend\CheckoutController.php:144: $billing = $request->only([
+/app\Controllers\Frontend\CheckoutController.php:236: 'billing_first_name' => $billing['first_name'],
+/app\Controllers\Frontend\CheckoutController.php:237: 'billing_last_name' => $billing['last_name'],
+/app\Controllers\Frontend\CheckoutController.php:238: 'billing_email' => $billing['email'],
+/app\Controllers\Frontend\CheckoutController.php:239: 'billing_phone' => $billing['phone'] ?? null,
+/app\Controllers\Frontend\CheckoutController.php:240: 'billing_address' => $billing['address'] ?? null,
+/app\Controllers\Frontend\CheckoutController.php:241: 'billing_city' => $billing['city'] ?? null,
+/app\Controllers\Frontend\CheckoutController.php:242: 'billing_country' => $billing['country'] ?? null,
+/app\Controllers\Frontend\CheckoutController.php:318: 'customer_name' => $billing['first_name'] . ' ' . $billing['last_name'],
+/app\Controllers\Frontend\CheckoutController.php:319: 'customer_email' => $billing['email'],
+/app\Controllers\Frontend\CheckoutController.php:320: 'customer_phone' => $billing['phone'] ?? null,
+/app\Controllers\Frontend\CheckoutController.php:391: 'name' => ($billing['first_name'] ?? '') . ' ' . ($billing['last_name'] ?? ''),
+/app\Controllers\Frontend\CheckoutController.php:392: 'email' => $billing['email'] ?? '',
+/app\Controllers\Frontend\CheckoutController.php:646: $customerName = trim(($booking['billing_first_name'] ?? '') . ' ' . ($booking['billing_last_name'] ?? ''));
+/app\Controllers\Frontend\CheckoutController.php:650: $msg .= "📧 Email: {$booking['billing_email']}\n";
+/app\Controllers\Frontend\CheckoutController.php:651: $msg .= "📱 Tel: {$booking['billing_phone']}\n";
+/app\Models\Booking.php:15: 'billing_first_name', 'billing_last_name', 'billing_email',
+/app\Models\Booking.php:16: 'billing_phone', 'billing_address', 'billing_city', 'billing_country',
+/app\Models\Booking.php:111: "SELECT b.*, CONCAT(b.billing_first_name, ' ', b.billing_last_name) as customer_name
+/app\Models\Booking.php:188: * Vendas por país (billing_country).
+/app\Models\Booking.php:195: "SELECT COALESCE(NULLIF(billing_country, ''), 'Não informado') as country,
+/app\Models\Booking.php:206: * Vendas por cidade (billing_city).
+/app\Models\Booking.php:213: "SELECT COALESCE(NULLIF(billing_city, ''), 'Não informado') as city,
+/app\Models\Booking.php:214: COALESCE(NULLIF(billing_country, ''), '') as country,
+/app\Models\Voucher.php:80: CONCAT(b.billing_first_name, ' ', b.billing_last_name) as customer_name,
+/app\Models\Voucher.php:81: b.billing_email
+/app\Services\VoucherService.php:101: 'email' => $booking['billing_email'],
+/app\Services\VoucherService.php:247: $booking['billing_email'],
+/app\Services\VoucherService.php:248: $booking['billing_first_name'] . ' ' . $booking['billing_last_name'],
+/app\Services\VoucherService.php:252: 'clientName'    => $booking['billing_first_name'] . ' ' . $booking['billing_last_name'],
+/app\Services\VoucherService.php:308: $booking['billing_email'],
+/app\Services\VoucherService.php:309: $booking['billing_first_name'] . ' ' . $booking['billing_last_name'],
+/app\Services\VoucherService.php:327: if (!filter_var($copyTo, FILTER_VALIDATE_EMAIL) || strcasecmp($copyTo, (string) $booking['billing_email']) === 0) continue;
+/app\Services\VoucherService.php:349: if (!$booking || empty($booking['billing_phone'])) return false;
+/app\Services\VoucherService.php:362: $phone = EvolutionApi::normalizePhone($booking['billing_phone']);
+/app\Services\VoucherService.php:363: $customerName = trim(($booking['billing_first_name'] ?? '') . ' ' . ($booking['billing_last_name'] ?? ''));
+/app\Services\WhatsAppService.php:48: $phone = $this->formatPhone($booking['billing_phone'] ?? '');
+/app\Services\WhatsAppService.php:51: $customerName = trim(($booking['billing_first_name'] ?? '') . ' ' . ($booking['billing_last_name'] ?? ''));
+/app\Services\WhatsAppService.php:129: $message .= "👤 *Cliente:* {$booking['billing_first_name']} {$booking['billing_last_name']}\n";
+/app\Services\WhatsAppService.php:130: $message .= "📱 *Telefone:* {$booking['billing_phone']}\n";
+/resources\views\admin\bookings\create.php:30: <input type="text" name="billing_first_name" class="form-control" placeholder="Ex: João" required>
+/resources\views\admin\bookings\create.php:34: <input type="text" name="billing_last_name" class="form-control" placeholder="Ex: Silva" required>
+/resources\views\admin\bookings\create.php:41: <input type="email" name="billing_email" class="form-control" placeholder="cliente@email.com" required>
+/resources\views\admin\bookings\create.php:45: <input type="tel" name="billing_phone" class="form-control" placeholder="+55 11 99999-9999" data-phone-country>
+/resources\views\admin\bookings\create.php:52: <select name="billing_country" class="form-control">
+/resources\views\admin\bookings\index.php:41: <td><?= e(($booking['billing_first_name'] ?? '') . ' ' . ($booking['billing_last_name'] ?? '')) ?></td>
+/resources\views\admin\bookings\show.php:28: $customerName = trim(($booking['billing_first_name'] ?? '') . ' ' . ($booking['billing_last_name'] ?? ''));
+/resources\views\admin\bookings\show.php:86: <span class="booking-info-value"><?= e($booking['billing_email'] ?? '-') ?></span>
+/resources\views\admin\bookings\show.php:90: <span class="booking-info-value"><?= phone_with_flag($booking['billing_phone'] ?? '') ?></span>
+/resources\views\admin\bookings\show.php:94: <span class="booking-info-value"><?= e($booking['billing_country'] ?? '-') ?></span>
+/resources\views\admin\bookings\show.php:96: <?php if (!empty($booking['billing_city'])): ?>
+/resources\views\admin\bookings\show.php:99: <span class="booking-info-value"><?= e($booking['billing_city']) ?></span>
+/resources\views\admin\bookings\show.php:102: <?php if (!empty($booking['billing_address'])): ?>
+/resources\views\admin\bookings\show.php:105: <span class="booking-info-value"><?= e($booking['billing_address']) ?></span>
+/resources\views\admin\cancellations\show.php:277: <span class="summary-row-value"><?= phone_with_flag($booking['billing_phone'] ?? '') ?></span>
+/resources\views\admin\dashboard.php:41: <td><?= e($b['customer_name'] ?? $b['billing_first_name'] . ' ' . $b['billing_last_name']) ?></td>
+/resources\views\admin\vouchers\index.php:33: <td><?= e(($voucher['billing_first_name'] ?? '') . ' ' . ($voucher['billing_last_name'] ?? '')) ?></td>
+/resources\views\emails\admin-notification.php:12: <td style="padding:8px;border-bottom:1px solid #eee;"><?= e(($booking['billing_first_name'] ?? '') . ' ' . ($booking['billing_last_name'] ?? '')) ?></td>
+/resources\views\emails\admin-notification.php:16: <td style="padding:8px;border-bottom:1px solid #eee;"><?= e($booking['billing_email'] ?? '-') ?></td>
+/resources\views\emails\admin-notification.php:20: <td style="padding:8px;border-bottom:1px solid #eee;"><?= e($booking['billing_phone'] ?? '-') ?></td>
+/resources\views\emails\booking-confirmation.php:9: <p>Olá <strong><?= e($booking['billing_first_name']) ?></strong>,</p>
+/resources\views\emails\voucher-email.php:10: <p style="font-size:16px;margin-bottom:6px;">Olá <strong><?= e($booking['billing_first_name'] ?? 'Cliente') ?></strong>,</p>
+/resources\views\frontend\account\billing.php:14: <input type="text" name="billing_first_name" class="form-control" value="<?= e($user['first_name'] ?? '') ?>" required>
+/resources\views\frontend\account\billing.php:18: <input type="text" name="billing_last_name" class="form-control" value="<?= e($user['last_name'] ?? '') ?>" required>
+/resources\views\frontend\account\billing.php:24: <input type="email" name="billing_email" class="form-control" value="<?= e($user['email'] ?? '') ?>" required>
+/resources\views\frontend\account\billing.php:29: <input type="tel" name="billing_phone" class="form-control" value="<?= e($user['phone'] ?? '') ?>" placeholder="+55 11 99999-9999" data-phone-country>
+/resources\views\frontend\account\billing.php:34: <input type="text" name="billing_address" class="form-control" value="<?= e($user['address'] ?? '') ?>" placeholder="Ex: Rua das Flores, 123">
+/resources\views\frontend\account\billing.php:40: <input type="text" name="billing_complement" class="form-control" value="<?= e($user['address_complement'] ?? '') ?>" placeholder="Apto, bloco, sala...">
+/resources\views\frontend\account\billing.php:44: <input type="text" name="billing_neighborhood" class="form-control" value="<?= e($user['address_neighborhood'] ?? '') ?>" placeholder="Seu bairro">
+/resources\views\frontend\account\billing.php:51: <input type="text" name="billing_city" class="form-control" value="<?= e($user['city'] ?? '') ?>" placeholder="Sua cidade">
+/resources\views\frontend\account\billing.php:55: <input type="text" name="billing_state" class="form-control" value="<?= e($user['state'] ?? '') ?>" placeholder="Ex: São Paulo">
+/resources\views\frontend\account\billing.php:62: <input type="text" name="billing_zip_code" class="form-control" value="<?= e($user['zip_code'] ?? '') ?>" placeholder="Ex: 01001-000">
+/resources\views\frontend\account\billing.php:66: <select name="billing_country" class="form-control">
+/resources\views\frontend\account\profile.php:52: <input type="text" name="address_complement" class="form-control" value="<?= e($user['address_complement'] ?? '') ?>" placeholder="Apto, bloco, sala...">
+/resources\views\frontend\account\profile.php:56: <input type="text" name="address_neighborhood" class="form-control" value="<?= e($user['address_neighborhood'] ?? '') ?>" placeholder="Seu bairro">
+/resources\views\frontend\checkout\index.php:110: <input type="text" name="address_complement" class="form-control" placeholder="Apto, bloco, sala...">
+/resources\views\frontend\checkout\index.php:114: <input type="text" name="address_neighborhood" class="form-control address-field" placeholder="Seu bairro">
+/resources\views\frontend\checkout\success.php:23: <h2 style="font-size:26px;font-weight:700;color:#1f2937;margin-bottom:8px;">Obrigado, <?= e($booking['billing_first_name'] ?? 'Cliente') ?>!</h2>
+/resources\views\frontend\checkout\success.php:86: <strong style="font-size:14px;color:#1f2937;word-break:break-all;overflow-wrap:break-word;"><?= e($booking['billing_email'] ?? '') ?></strong>
+/resources\views\frontend\checkout\success.php:148: <p style="font-size:13px;color:#166534;line-height:1.7;margin:0 0 6px;word-break:break-word;overflow-wrap:break-word;">Enviamos um e-mail de confirmação para <strong style="word-br
+/resources\views\vouchers\trip-voucher.php:100: <div class="v-cell-value"><?= e(($booking['billing_first_name'] ?? '') . ' ' . ($booking['billing_last_name'] ?? '')) ?></div>
+/resources\views\vouchers\trip-voucher.php:104: <div class="v-cell-value"><?= e($booking['billing_email'] ?? '') ?></div>
+/resources\views\vouchers\trip-voucher.php:108: <div class="v-cell-value"><?= e($booking['billing_phone'] ?? '-') ?></div>
+/public/assets/js\app.js:1476: billing_details: { name: (val('first_name') + ' ' + val('last_name')).trim(), email: val('email'), phone: val('phone') || undefined }

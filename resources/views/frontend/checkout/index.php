@@ -100,29 +100,34 @@
                     <!-- Endereço -->
                     <div class="checkout-section" id="addressSection">
                         <h3>Endereço</h3>
-                        <div class="form-group">
-                            <label>Rua / Avenida <span class="address-required-label"></span></label>
-                            <input type="text" name="address_street" class="form-control address-field" placeholder="Ex: Rua das Flores, 123">
-                        </div>
                         <div class="form-row">
-                            <div class="form-group">
-                                <label>Complemento <span class="address-required-label"></span></label>
-                                <input type="text" name="address_complement" class="form-control" placeholder="Apto, bloco, sala...">
-                            </div>
-                            <div class="form-group">
-                                <label>Bairro <span class="address-required-label"></span></label>
-                                <input type="text" name="address_neighborhood" class="form-control address-field" placeholder="Seu bairro">
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label>Estado / Província <span class="address-required-label"></span></label>
-                                <input type="text" name="state" class="form-control address-field" placeholder="Ex: São Paulo">
-                            </div>
                             <div class="form-group">
                                 <label>CEP / Código Postal <span class="address-required-label"></span></label>
-                                <input type="text" name="zip_code" class="form-control address-field" placeholder="Ex: 01001-000">
+                                <input type="text" name="zip_code" id="zipCodeInput" class="form-control address-field" placeholder="Ex: 01001-000" inputmode="numeric" autocomplete="postal-code">
+                                <small class="form-hint" id="zipCodeHint">Brasil: digite o CEP e o endereço é preenchido sozinho.</small>
                             </div>
+                            <div class="form-group">
+                                <label>Estado / Província <span class="address-required-label"></span></label>
+                                <input type="text" name="state" class="form-control address-field" placeholder="Ex: São Paulo" autocomplete="address-level1">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Rua / Avenida <span class="address-required-label"></span></label>
+                            <input type="text" name="address_street" class="form-control address-field" placeholder="Ex: Rua das Flores" autocomplete="address-line1">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Número <span class="address-required-label"></span></label>
+                                <input type="text" name="address_number" id="addressNumberInput" class="form-control address-field" placeholder="Ex: 123">
+                            </div>
+                            <div class="form-group">
+                                <label>Complemento (opcional)</label>
+                                <input type="text" name="address_complement" class="form-control" placeholder="Apto, bloco, sala..." autocomplete="address-line2">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Bairro <span class="address-required-label"></span></label>
+                            <input type="text" name="address_neighborhood" class="form-control address-field" placeholder="Seu bairro">
                         </div>
                     </div>
 
@@ -613,6 +618,50 @@ document.addEventListener('DOMContentLoaded', function() {
         radio.addEventListener('change', updateAddressRequired);
     });
     updateAddressRequired();
+
+    // CEP (Brasil): preenche rua, bairro, cidade e estado pelo ViaCEP; o cliente só digita número e complemento
+    (function () {
+        const zip = document.getElementById('zipCodeInput');
+        const hint = document.getElementById('zipCodeHint');
+        const form = zip ? zip.form : null;
+        if (!zip || !form) return;
+        const field = n => form.querySelector('[name="' + n + '"]');
+        const country = field('country');
+        const isBR = () => !country || country.value === 'BR';
+        const hintDefault = hint ? hint.textContent : '';
+        let lastCep = '';
+        function setHint(t, color) { if (hint) { hint.textContent = t; hint.style.color = color || ''; } }
+        function toggleHint() { if (hint) hint.style.display = isBR() ? '' : 'none'; }
+        country && country.addEventListener('change', toggleHint);
+        toggleHint();
+
+        zip.addEventListener('input', function () {
+            if (!isBR()) return;
+            const d = zip.value.replace(/\D/g, '').slice(0, 8);
+            zip.value = d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d;
+            if (d.length === 8 && d !== lastCep) lookup(d);
+            if (d.length < 8) { lastCep = ''; setHint(hintDefault); }
+        });
+
+        function lookup(cep) {
+            lastCep = cep;
+            setHint('Buscando endereço...');
+            fetch('https://viacep.com.br/ws/' + cep + '/json/')
+                .then(r => r.json())
+                .then(j => {
+                    if (!j || j.erro) { setHint('CEP não encontrado. Preencha o endereço manualmente.', '#b45309'); return; }
+                    const set = (n, v) => { const el = field(n); if (el && v) el.value = v; };
+                    set('address_street', j.logradouro);
+                    set('address_neighborhood', j.bairro);
+                    set('city', j.localidade);
+                    set('state', j.estado || j.uf);
+                    setHint('Endereço encontrado. Agora informe o número e, se tiver, o complemento.', '#15803d');
+                    const num = document.getElementById('addressNumberInput');
+                    if (num) num.focus();
+                })
+                .catch(() => setHint('Não foi possível buscar o CEP agora. Preencha o endereço manualmente.', '#b45309'));
+        }
+    })();
 
     // CPF mask
     const cpfInput = document.getElementById('cpfInput');

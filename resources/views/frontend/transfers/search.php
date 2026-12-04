@@ -747,7 +747,7 @@ const TRANSFER_DEFAULT_LEAD = <?= max(0, (int) setting('transfer_pickup_lead_min
                 '<div class="tf-field"><label>ORIGEM</label><div class="tf-autocomplete"><input type="text" class="tf-input tf-autocomplete-input multi-origin-input" data-route="' + newIndex + '" placeholder="Digite para buscar..." autocomplete="off"><input type="hidden" class="multi-origin" name="multi_origin_' + newIndex + '"><div class="tf-autocomplete-list multi-origin-list"></div></div></div>' +
                 '<div class="tf-field"><label>DESTINO</label><div class="tf-autocomplete"><input type="text" class="tf-input tf-autocomplete-input multi-dest-input" data-route="' + newIndex + '" placeholder="Digite para buscar..." autocomplete="off"><input type="hidden" class="multi-destination" name="multi_destination_' + newIndex + '"><div class="tf-autocomplete-list multi-dest-list"></div></div></div>' +
                 '<div class="tf-field"><label>DATA</label><input type="date" name="multi_date_' + newIndex + '" class="tf-input multi-date" min="' + new Date().toISOString().split('T')[0] + '"></div>' +
-                '<div class="tf-field tf-field-sm"><label>HORA</label><input type="time" name="multi_time_' + newIndex + '" class="tf-input multi-time"></div>' +
+                '<div class="tf-field tf-field-sm"><label>HORA DA BUSCA</label><input type="time" name="multi_time_' + newIndex + '" class="tf-input multi-time"></div>' +
             '</div>' +
         '</div>';
         container.insertAdjacentHTML('beforeend', routeHtml);

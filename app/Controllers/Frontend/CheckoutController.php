@@ -145,6 +145,20 @@ class CheckoutController extends Controller
                 'first_name', 'last_name', 'email', 'phone',
                 'address', 'city', 'country',
             ]);
+            // O formulário manda o endereço em partes (rua, número, complemento, bairro, estado, CEP).
+            // Antes essas partes não eram gravadas; agora viram o endereço completo da reserva.
+            if (empty($billing['address'])) {
+                $street = trim((string) $request->input('address_street', ''));
+                $number = trim((string) $request->input('address_number', ''));
+                $parts = array_filter([
+                    trim($street . ($number !== '' ? ', ' . $number : '')),
+                    trim((string) $request->input('address_complement', '')),
+                    trim((string) $request->input('address_neighborhood', '')),
+                    trim((string) $request->input('state', '')),
+                    ($zip = trim((string) $request->input('zip_code', ''))) !== '' ? 'CEP ' . $zip : '',
+                ], static fn($p) => $p !== '' && $p !== ',');
+                $billing['address'] = $parts ? mb_substr(implode(' - ', $parts), 0, 255) : null;
+            }
 
             // Criar booking
             $bookingNumber = $this->bookingModel->generateBookingNumber();
@@ -308,7 +322,8 @@ class CheckoutController extends Controller
                     'destination_id' => (int) $transfer['destination_id'],
                     'date' => $transfer['date'],
                     'time' => $this->normalizeTime($transfer['time']),
-                    'type' => $transfer['type'],
+                    // Carrinhos antigos podem ter trechos "multi_N" (Múltiplos Transfers): a coluna só aceita arrival/departure
+                    'type' => in_array($transfer['type'] ?? '', ['arrival', 'departure'], true) ? $transfer['type'] : 'arrival',
                     'service_type' => $transfer['service_type'],
                     'price' => (float) $transfer['price'],
                     'adults' => (int) ($transfer['adults'] ?? 1),

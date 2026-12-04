@@ -65,21 +65,18 @@ class TransferVehicle extends Model
                 AND tv.max_passengers >= ?{$wheelchairCondition}
                 ORDER BY tv.sort_order ASC";
 
-        $vehicles = $this->db->fetchAll($sql, [$originId, $destinationId, $totalPax]);
-
-        // Tentar rota inversa se não encontrou
-        if (empty($vehicles)) {
-            $vehicles = $this->db->fetchAll($sql, [$destinationId, $originId, $totalPax]);
-        }
-
-        // Calcular preço por faixa para cada veículo
+        // Só entra o veículo que tem tarifa do tipo escolhido (privado/compartilhado)
+        // para essa quantidade de passageiros. Tenta a rota no sentido inverso se nada servir.
         $result = [];
-        foreach ($vehicles as $vehicle) {
-            $price = $this->calculatePrice((int) $vehicle['route_id'], $totalPax, $serviceType);
-            if ($price !== null) {
-                $vehicle['calculated_price'] = $price;
-                $result[] = $vehicle;
+        foreach ([[$originId, $destinationId], [$destinationId, $originId]] as [$from, $to]) {
+            foreach ($this->db->fetchAll($sql, [$from, $to, $totalPax]) as $vehicle) {
+                $price = $this->calculatePrice((int) $vehicle['route_id'], $totalPax, $serviceType);
+                if ($price !== null) {
+                    $vehicle['calculated_price'] = $price;
+                    $result[] = $vehicle;
+                }
             }
+            if ($result) break;
         }
 
         return $result;
@@ -90,30 +87,38 @@ class TransferVehicle extends Model
      */
     public function calculatePrice(int $routeId, int $totalPax, string $serviceType): ?float
     {
-        // Buscar tarifas por faixa
+        $serviceType = $serviceType === 'shared' ? 'shared' : 'private';
+
+        // Tarifas da rota (todas, para saber se a rota tem tarifa cadastrada)
         $tariffs = $this->db->fetchAll(
-            "SELECT * FROM transfer_tariffs
-             WHERE route_id = ? AND service_type = ?
-             ORDER BY min_pax ASC",
-            [$routeId, $serviceType]
+            "SELECT * FROM transfer_tariffs WHERE route_id = ? ORDER BY min_pax ASC",
+            [$routeId]
         );
 
         if (!empty($tariffs)) {
+            // Só vale a tarifa do MESMO tipo de serviço e com faixa que cubra os passageiros.
+            // Antes, sem tarifa do tipo pedido (ou fora da faixa), caía no preço base e o
+            // veículo compartilhado aparecia na busca de privado (e vice-versa).
             foreach ($tariffs as $tariff) {
-                if ($totalPax >= $tariff['min_pax'] && $totalPax <= $tariff['max_pax']) {
+                if ($tariff['service_type'] === $serviceType
+                    && $totalPax >= (int) $tariff['min_pax'] && $totalPax <= (int) $tariff['max_pax']) {
                     return (float) $tariff['price'];
                 }
             }
-            // Pax fora das faixas configuradas — usar última tarifa ou base_price
+            return null;
         }
 
-        // Sem tarifas para este service_type — usar preço base da rota
-        $route = $this->db->fetchOne("SELECT base_price FROM transfer_routes WHERE id = ?", [$routeId]);
-        if ($route) {
-            return (float) $route['base_price'];
-        }
-
-        return null;
+        // Rota sem nenhuma tarifa: usa o preço base, mas só se o veículo for do tipo pedido
+        // (nome/tipo com "compartilhado"/"shared" = compartilhado; o resto = privado).
+        $route = $this->db->fetchOne(
+            "SELECT tr.base_price, tv.title, tv.vehicle_type FROM transfer_routes tr
+             INNER JOIN transfer_vehicles tv ON tv.id = tr.vehicle_id WHERE tr.id = ?",
+            [$routeId]
+        );
+        if (!$route) return null;
+        $isShared = (bool) preg_match('/compartilhad|shared/i', ($route['title'] ?? '') . ' ' . ($route['vehicle_type'] ?? ''));
+        if ($isShared !== ($serviceType === 'shared')) return null;
+        return (float) $route['base_price'] > 0 ? (float) $route['base_price'] : null;
     }
 
     public function generateSlug(string $title, ?int $excludeId = null): string

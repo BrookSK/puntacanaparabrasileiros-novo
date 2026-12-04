@@ -28,7 +28,7 @@ class CartController extends Controller
         $destinationId = (int) $request->input('destination_id');
         $date = $request->input('date', '');
         $time = $request->input('time', '');
-        $type = $request->input('type', 'arrival'); // arrival or departure
+        $type = (string) $request->input('type', 'arrival'); // arrival or departure (multi_N é convertido abaixo)
         $serviceType = $request->input('service_type', 'private');
         $adults = (int) $request->input('adults', '1');
         $children = (int) $request->input('children', '0');
@@ -115,6 +115,13 @@ class CartController extends Controller
             }
         }
         $flightTime = $flightTimeNorm;
+
+        // A tabela transfer_bookings só aceita 'arrival' ou 'departure'. Os trechos de
+        // "Múltiplos Transfers" chegam como multi_1, multi_2...: sem isso o checkout
+        // quebrava ao gravar a reserva. Indo para o aeroporto = saída; o resto = entrada.
+        if (!in_array($type, ['arrival', 'departure'], true)) {
+            $type = ($destIsAirport && !$originIsAirport) ? 'departure' : 'arrival';
+        }
 
         $transferItem = [
             'vehicle_id' => $vehicleId,

@@ -595,7 +595,10 @@
     window.changePaxMulti = function() {};
 
     // Multiple transfers - add route
-    window.addRoute = function() {
+    // A página de transfers já define a versão com busca de locais (autocomplete).
+    // Sem esse "if", esta versão antiga sobrescrevia a outra e a Rota 3 em diante
+    // aparecia com Origem/Destino vazios, sem nenhum local para escolher.
+    if (typeof window.addRoute !== 'function') window.addRoute = function() {
         const container = document.getElementById('multipleRoutesContainer');
         if (!container) return;
         const routes = container.querySelectorAll('.multiple-route-item');
@@ -679,14 +682,24 @@
             const date = route.querySelector('.multi-date')?.value;
             const time = route.querySelector('.multi-time')?.value;
 
+            if (hasError) return;
             if (!origin || !destination) {
                 hasError = true;
-            toast('Selecione origem e destino para a Rota ' + (idx + 1) + '.', 'warning');
+                toast('Rota ' + (idx + 1) + ': escolha a origem e o destino clicando em um local da lista.', 'warning');
+            } else if (origin === destination) {
+                hasError = true;
+                toast('Rota ' + (idx + 1) + ': origem e destino precisam ser diferentes.', 'warning');
+            } else if (!date || !time) {
+                // O carrinho exige data e hora; antes a busca passava e o "Adicionar" falhava com "Dados incompletos"
+                hasError = true;
+                toast('Rota ' + (idx + 1) + ': informe a data e a hora da busca.', 'warning');
             }
             routesData.push({ origin_id: origin, destination_id: destination, date, time });
         });
 
         if (hasError) return;
+        var totalPax = Object.values(paxPayload).reduce(function(s, v) { return s + (parseInt(v, 10) || 0); }, 0);
+        if (totalPax < 1) { toast('Informe pelo menos 1 passageiro.', 'warning'); return; }
 
         document.getElementById('transferLoading').style.display = 'block';
         document.getElementById('transferResults').style.display = 'none';
@@ -699,6 +712,7 @@
                 body: JSON.stringify(Object.assign({}, paxPayload, {
                     origin_id: route.origin_id,
                     destination_id: route.destination_id,
+                    date: route.date,
                     service_type: serviceType
                 }))
             })
@@ -707,10 +721,18 @@
         Promise.all(promises).then(results => {
             document.getElementById('transferLoading').style.display = 'none';
 
-            // Check if all routes have results
-            const allHaveResults = results.every(r => r.success && r.results && r.results.length > 0);
-            if (!allHaveResults) {
-                document.getElementById('transferEmptyState').style.display = 'block';
+            // Diz exatamente qual rota não tem veículo (antes só aparecia uma mensagem genérica)
+            const failed = [];
+            results.forEach((r, i) => { if (!(r && r.success && r.results && r.results.length > 0)) failed.push(i + 1); });
+            if (failed.length) {
+                const emptyState = document.getElementById('transferEmptyState');
+                const sub = emptyState.querySelector('.empty-subtitle');
+                if (sub) {
+                    if (!sub.dataset.original) sub.dataset.original = sub.textContent;
+                    sub.textContent = (failed.length === 1 ? 'A Rota ' + failed[0] + ' não tem' : 'As Rotas ' + failed.join(', ') + ' não têm')
+                        + ' veículo cadastrado para esse trajeto, tipo de serviço e número de passageiros. As outras rotas estão disponíveis.';
+                }
+                emptyState.style.display = 'block';
                 return;
             }
 
@@ -823,7 +845,10 @@
 
         document.getElementById('transferLoading').style.display = 'block';
         document.getElementById('transferResults').style.display = 'none';
+        document.getElementById('transferMultiResults').style.display = 'none';
         document.getElementById('transferEmptyState').style.display = 'none';
+        var emptySub = document.querySelector('#transferEmptyState .empty-subtitle');
+        if (emptySub && emptySub.dataset.original) emptySub.textContent = emptySub.dataset.original;
 
         var payload = Object.assign({}, paxPayload, { origin_id: origin, destination_id: destination, service_type: serviceType });
         ajax('/api/transfers/buscar', { body: JSON.stringify(payload) })
