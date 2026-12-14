@@ -54,5 +54,5 @@
 <?php endif; ?>
 
 <p style="margin-top:20px;">
-    <a href="<?= e($siteUrl ?? '') ?>/admin/reservas" style="background:#0077b6;color:white;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;">Ver no Painel Admin</a>
+    <a href="<?= e($siteUrl ?? '') ?>/admin/reservas" style="background:#1B6F00;color:#fff;padding:12px 28px;border-radius:6px;font-size:14px;font-weight:600;text-decoration:none;display:inline-block;">Ver no Painel Admin</a>
 </p>

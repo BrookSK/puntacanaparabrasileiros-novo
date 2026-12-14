@@ -47,18 +47,31 @@ class CartController extends Controller
         $vehicleModel = new TransferVehicle();
         $totalPax = $adults + $children + $infants;
 
-        // Buscar route_id
-        $route = $this->db->fetchOne(
-            "SELECT id FROM transfer_routes WHERE vehicle_id = ? AND origin_id = ? AND destination_id = ?",
-            [$vehicleId, $originId, $destinationId]
-        );
-
-        if (!$route) {
-            // Tentar rota inversa
+        // Rota: usa a que a busca mostrou (route_id), desde que seja deste veículo e deste trajeto
+        // (em qualquer sentido). Sem ela, procura a rota; no Multitransfer prefere as tarifas do Multitransfer.
+        $route = null;
+        $routeIdIn = (int) $request->input('route_id', 0);
+        if ($routeIdIn > 0) {
             $route = $this->db->fetchOne(
-                "SELECT id FROM transfer_routes WHERE vehicle_id = ? AND origin_id = ? AND destination_id = ?",
-                [$vehicleId, $destinationId, $originId]
+                "SELECT id FROM transfer_routes WHERE id = ? AND vehicle_id = ?
+                 AND ((origin_id = ? AND destination_id = ?) OR (origin_id = ? AND destination_id = ?))",
+                [$routeIdIn, $vehicleId, $originId, $destinationId, $destinationId, $originId]
             );
+        }
+        if (!$route) {
+            $order = '';
+            if (TransferVehicle::scopeReady()) {
+                $order = $request->input('scope') === 'multi'
+                    ? " ORDER BY scope = 'multi' DESC"
+                    : " ORDER BY scope = 'standard' DESC";
+            }
+            foreach ([[$originId, $destinationId], [$destinationId, $originId]] as [$from, $to]) {
+                $route = $this->db->fetchOne(
+                    "SELECT id FROM transfer_routes WHERE vehicle_id = ? AND origin_id = ? AND destination_id = ?" . $order . " LIMIT 1",
+                    [$vehicleId, $from, $to]
+                );
+                if ($route) break;
+            }
         }
 
         if (!$route) {

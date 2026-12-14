@@ -40,7 +40,12 @@ class EmailService
      */
     public function sendTemplate(string $to, string $toName, string $subject, string $template, array $data = [], array $attachments = []): bool
     {
-        $body = View::render('emails/' . $template, $data);
+        try {
+            $body = View::render('emails/' . $template, $data);
+        } catch (\Throwable $e) {
+            $this->logEmail($to, $toName, $subject, 'failed', 'Modelo de e-mail com erro (' . $template . '): ' . $e->getMessage());
+            return false;
+        }
         return $this->send($to, $toName, $subject, $body, $attachments);
     }
 
@@ -50,6 +55,7 @@ class EmailService
     public function send(string $to, string $toName, string $subject, string $body, array $attachments = []): bool
     {
         try {
+            $body = EmailLayout::wrap($body, $subject);
             $result = $this->sendViaSMTP($to, $toName, $subject, $body, $attachments);
 
             // Log de sucesso

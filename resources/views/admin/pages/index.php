@@ -1,9 +1,10 @@
 <div class="card-header">
     <div>
         <h2>Páginas do site</h2>
-        <p class="text-muted" style="margin:4px 0 0;font-size:13px;">Crie páginas com texto, fotos, vídeos e links (ex.: "Ilha Saona"). Cada página fica em <strong>/pagina/endereço</strong>.</p>
+        <p class="text-muted" style="margin:4px 0 0;font-size:13px;">Para mudar textos, vídeo e perguntas das páginas que já existem (Home, Transfers, Sobre Nós, Contato, Passeios), clique no botão verde ao lado. Abaixo ficam as páginas novas criadas por vocês (ex.: "Ilha Saona"), no endereço <strong>/pagina/endereço</strong>.</p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="/admin/paginas/conteudo" class="btn btn-primary">Editar Home, Transfers, Sobre, Contato...</a>
         <a href="/admin/seo" class="btn btn-outline">SEO do site</a>
         <a href="/admin/paginas/criar" class="btn btn-primary">+ Nova página</a>
     </div>

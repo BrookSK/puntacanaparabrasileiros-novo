@@ -713,7 +713,8 @@
                     origin_id: route.origin_id,
                     destination_id: route.destination_id,
                     date: route.date,
-                    service_type: serviceType
+                    service_type: serviceType,
+                    scope: 'multi'
                 }))
             })
         );
@@ -765,11 +766,11 @@
                             <div class="tv-specs">
                                 <span class="tv-spec"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> Até ${v.max_passengers} passageiros</span>
                                 <span class="tv-spec"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a4 4 0 00-8 0v2"/></svg> Até ${v.max_luggage} malas</span>
-                                <span class="tv-spec"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> ${v.duration} min</span>
+                                ${v.duration > 0 ? `<span class="tv-spec"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> ${v.duration} min</span>` : ''}
                             </div>
                         </div>
                         <div class="tv-price-col">
-                            <span class="tv-price">$${v.price.toFixed(2)}</span>
+                            <span class="tv-price">$${Number(v.price).toFixed(2)}</span>
                             <span class="tv-price-label">USD</span>
                         </div>
                     </div>
@@ -822,7 +823,7 @@
     function updateMultiTotal() {
         const sel = window._multiTransferSelection || {};
         let total = 0;
-        Object.values(sel).forEach(v => { if (v) total += v.price; });
+        Object.values(sel).forEach(v => { if (v) total += Number(v.price) || 0; });
         document.getElementById('multiTotalValue').textContent = '$' + total.toFixed(2) + ' USD';
         document.getElementById('transferTotalBar').style.display = 'block';
         window._multiTransferTotalPrice = total;
@@ -1204,6 +1205,8 @@
                 type: 'multi_' + (idx + 1),
                 service_type: serviceType,
                 group_id: groupId,
+                scope: 'multi',
+                route_id: vehicle.route_id || 0,
             });
             promises.push(ajax('/api/cart/add-transfer', { body: JSON.stringify(payload) }));
         });
@@ -1266,6 +1269,8 @@
                 type: 'multi_' + (idx + 1),
                 service_type: serviceType,
                 group_id: groupId,
+                scope: 'multi',
+                route_id: vehicle.route_id || 0,
             });
             promises.push(ajax('/api/cart/add-transfer', { body: JSON.stringify(payload) }));
         });

@@ -1,23 +1,28 @@
 <!-- Hero Section com Vídeo de Fundo -->
 <section class="hero-section">
     <div class="hero-video-wrapper">
-        <video class="hero-video" autoplay muted loop playsinline>
-            <source src="<?= asset('videos/hero-bg.mp4') ?>" type="video/mp4">
+        <?php $heroVideo = cms_raw('home.hero_video'); $heroVideoType = preg_match('/\.webm(\?|$)/i', $heroVideo) ? 'video/webm' : 'video/mp4'; ?>
+        <video class="hero-video" autoplay muted loop playsinline<?= cms_raw('home.hero_poster') !== '' ? ' poster="' . cms_attr('home.hero_poster') . '"' : '' ?>>
+            <source src="<?= e($heroVideo) ?>" type="<?= $heroVideoType ?>">
         </video>
         <div class="hero-overlay"></div>
     </div>
     <div class="hero-content container">
-        <h1>Punta Cana espera por você!</h1>
-        <p>Descubra o paraíso caribenho com os melhores pacotes exclusivos para brasileiros. Praias paradisíacas, resorts all-inclusive e uma experiência inesquecível.</p>
+        <h1><?= cms('home.hero_title') ?></h1>
+        <p><?= cms('home.hero_text') ?></p>
         <div class="hero-badges">
+            <?php if (cms_raw('home.hero_badge1') !== ''): ?>
             <span class="hero-badge">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
-                Caribe Dominicano
+                <?= cms('home.hero_badge1') ?>
             </span>
+            <?php endif; ?>
+            <?php if (cms_raw('home.hero_badge2') !== ''): ?>
             <span class="hero-badge">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg>
-                Pacotes Flexíveis
+                <?= cms('home.hero_badge2') ?>
             </span>
+            <?php endif; ?>
         </div>
     </div>
 </section>
@@ -27,16 +32,16 @@
     <div class="container">
         <div class="historia-grid">
             <div class="historia-content">
-                <span class="historia-label">Nossa História</span>
-                <h2 class="historia-title">Nós Oferecemos Experiências De Viagem Únicas E Personalizadas Para Você.</h2>
-                <p class="historia-text">Fundada por um casal apaixonado pela beleza de Punta Cana, nossa agência se dedica a criar experiências de viagem sob medida, diferenciando-se de pacotes comuns. Nossa equipe, fluente em português, garante suporte completo para que cada visitante vivencie o melhor do Caribe de forma única e inesquecível.</p>
+                <span class="historia-label"><?= cms('home.story_label') ?></span>
+                <h2 class="historia-title"><?= cms('home.story_title') ?></h2>
+                <p class="historia-text"><?= cms('home.story_text') ?></p>
             </div>
             <div class="historia-images">
                 <div class="historia-img-top">
-                    <img src="<?= asset('images/layout/praia.jpeg') ?>" alt="Praia paradisíaca em Punta Cana" loading="lazy">
+                    <img src="<?= cms_attr('home.story_img1') ?>" alt="Praia paradisíaca em Punta Cana" loading="lazy">
                 </div>
                 <div class="historia-img-bottom">
-                    <img src="<?= asset('images/layout/praia-com-arvore.jpeg') ?>" alt="Palmeira com balanço na praia" loading="lazy">
+                    <img src="<?= cms_attr('home.story_img2') ?>" alt="Palmeira com balanço na praia" loading="lazy">
                 </div>
             </div>
         </div>
@@ -47,9 +52,9 @@
 <section class="section section-featured-trips">
     <div class="container">
         <div class="section-intro">
-            <span class="section-label">Passeios mais realizados</span>
-            <h2 class="section-title">Explore os favoritos de Punta Cana</h2>
-            <p class="section-subtitle">Descubra os passeios mais amados por quem já viveu essa experiência paradisíaca.</p>
+            <span class="section-label"><?= cms('home.trips_label') ?></span>
+            <h2 class="section-title"><?= cms('home.trips_title') ?></h2>
+            <p class="section-subtitle"><?= cms('home.trips_subtitle') ?></p>
             <div class="wave-divider">
                 <svg width="60" height="20" viewBox="0 0 60 20" fill="none">
                     <path d="M2 10C7 2 12 18 17 10C22 2 27 18 32 10C37 2 42 18 47 10C52 2 57 18 58 10" stroke="#3772C0" stroke-width="2.5" stroke-linecap="round" fill="none"/>
@@ -93,7 +98,7 @@
         </div>
 
         <div class="section-cta">
-            <a href="/passeios" class="btn-ver-todos">Ver Todos os Passeios &rarr;</a>
+            <a href="/passeios" class="btn-ver-todos"><?= cms('home.trips_button') ?></a>
         </div>
     </div>
 </section>
@@ -105,9 +110,9 @@
 <section class="section section-depoimentos">
     <div class="container">
         <div class="section-intro">
-            <span class="section-label">Depoimentos</span>
-            <h2 class="section-title">O que nossos viajantes dizem</h2>
-            <p class="section-subtitle">Histórias reais, experiências inesquecíveis e opiniões sinceras para ajudar você a escolher sua próxima aventura.</p>
+            <span class="section-label"><?= cms('home.testimonials_label') ?></span>
+            <h2 class="section-title"><?= cms('home.testimonials_title') ?></h2>
+            <p class="section-subtitle"><?= cms('home.testimonials_subtitle') ?></p>
             <div class="wave-divider">
                 <svg width="60" height="20" viewBox="0 0 60 20" fill="none">
                     <path d="M2 10C7 2 12 18 17 10C22 2 27 18 32 10C37 2 42 18 47 10C52 2 57 18 58 10" stroke="#3772C0" stroke-width="2.5" stroke-linecap="round" fill="none"/>
@@ -117,87 +122,28 @@
 
         <div class="depoimentos-slider" id="depoimentosSlider">
             <div class="depoimentos-track" id="depoimentosTrack">
-                <!-- Slide 1 -->
+                <?php $testimonials = cms_list('home.testimonials'); foreach ($testimonials as $tst): $stars = max(0, min(5, (int) ($tst['stars'] ?? 5))); ?>
                 <div class="depoimento-card">
                     <div class="depoimento-header">
                         <div class="depoimento-avatar">
                             <svg width="36" height="36" viewBox="0 0 24 24" fill="#ddd"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
                         </div>
                         <div class="depoimento-info">
-                            <strong>Carlos Eduardo</strong>
-                            <span>Rio de Janeiro, RJ</span>
+                            <strong><?= e($tst['name'] ?? '') ?></strong>
+                            <span><?= e($tst['city'] ?? '') ?></span>
                         </div>
                     </div>
-                    <div class="depoimento-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-                    <p class="depoimento-text">"Segunda vez que viajo com a PuntaCanaBR e mais uma vez superou as expectativas. Recomendo para quem busca tranquilidade e bom preço."</p>
+                    <div class="depoimento-stars"><?= str_repeat('&#9733;', $stars) . str_repeat('&#9734;', 5 - $stars) ?></div>
+                    <p class="depoimento-text"><?= cms_format((string) ($tst['text'] ?? '')) ?></p>
                 </div>
-
-                <!-- Slide 2 -->
-                <div class="depoimento-card">
-                    <div class="depoimento-header">
-                        <div class="depoimento-avatar">
-                            <svg width="36" height="36" viewBox="0 0 24 24" fill="#ddd"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-                        </div>
-                        <div class="depoimento-info">
-                            <strong>Mariana Silva</strong>
-                            <span>Belo Horizonte, MG</span>
-                        </div>
-                    </div>
-                    <div class="depoimento-stars">&#9733;&#9733;&#9733;&#9733;&#9734;</div>
-                    <p class="depoimento-text">"Amei a experiência, principalmente os passeios exclusivos. O único ponto a melhorar seria o tempo de transfer do aeroporto ao hotel."</p>
-                </div>
-
-                <!-- Slide 3 -->
-                <div class="depoimento-card">
-                    <div class="depoimento-header">
-                        <div class="depoimento-avatar">
-                            <svg width="36" height="36" viewBox="0 0 24 24" fill="#ddd"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-                        </div>
-                        <div class="depoimento-info">
-                            <strong>Ana Beatriz</strong>
-                            <span>São Paulo, SP</span>
-                        </div>
-                    </div>
-                    <div class="depoimento-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-                    <p class="depoimento-text">"Viagem perfeita! Atendimento em português do início ao fim, hotel excelente e passeios bem organizados. Já estou planejando voltar no próximo ano."</p>
-                </div>
-
-                <!-- Slide 4 -->
-                <div class="depoimento-card">
-                    <div class="depoimento-header">
-                        <div class="depoimento-avatar">
-                            <svg width="36" height="36" viewBox="0 0 24 24" fill="#ddd"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-                        </div>
-                        <div class="depoimento-info">
-                            <strong>Fernanda Oliveira</strong>
-                            <span>Curitiba, PR</span>
-                        </div>
-                    </div>
-                    <div class="depoimento-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-                    <p class="depoimento-text">"Tudo perfeito do início ao fim. O passeio à Isla Saona foi inesquecível. Equipe super atenciosa e dedicada!"</p>
-                </div>
-
-                <!-- Slide 5 -->
-                <div class="depoimento-card">
-                    <div class="depoimento-header">
-                        <div class="depoimento-avatar">
-                            <svg width="36" height="36" viewBox="0 0 24 24" fill="#ddd"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-                        </div>
-                        <div class="depoimento-info">
-                            <strong>Roberto Santos</strong>
-                            <span>Brasília, DF</span>
-                        </div>
-                    </div>
-                    <div class="depoimento-stars">&#9733;&#9733;&#9733;&#9733;&#9734;</div>
-                    <p class="depoimento-text">"Ótimo custo-benefício. O transfer foi pontual e o motorista muito simpático. Voltarei com certeza."</p>
-                </div>
+                <?php endforeach; ?>
             </div>
 
             <!-- Dots -->
             <div class="depoimentos-dots" id="depoimentosDots">
-                <span class="dot active" data-slide="0"></span>
-                <span class="dot" data-slide="1"></span>
-                <span class="dot" data-slide="2"></span>
+                <?php for ($d = 0, $dn = max(1, (int) ceil(count($testimonials) / 2)); $d < $dn; $d++): ?>
+                <span class="dot<?= $d === 0 ? ' active' : '' ?>" data-slide="<?= $d ?>"></span>
+                <?php endfor; ?>
             </div>
         </div>
     </div>
@@ -207,8 +153,8 @@
 <section class="section section-transfers-home">
     <div class="container">
         <div class="section-intro">
-            <h2 class="section-title">Busque seu Transfer e Reserve Agora!</h2>
-            <p class="section-subtitle">Reserve seu transfer do aeroporto ou hotel e desfrute de uma viagem pontual, confortável e segura.</p>
+            <h2 class="section-title"><?= cms('home.transfers_title') ?></h2>
+            <p class="section-subtitle"><?= cms('home.transfers_subtitle') ?></p>
             <div class="wave-divider">
                 <svg width="60" height="20" viewBox="0 0 60 20" fill="none">
                     <path d="M2 10C7 2 12 18 17 10C22 2 27 18 32 10C37 2 42 18 47 10C52 2 57 18 58 10" stroke="#3772C0" stroke-width="2.5" stroke-linecap="round" fill="none"/>
@@ -217,31 +163,22 @@
         </div>
 
         <div class="transfers-home-grid">
+                <?php foreach (cms_list('home.transfer_cards') as $tc): ?>
                 <div class="transfer-home-card">
                     <div class="transfer-home-img">
-                        <img src="<?= asset('images/onibus.png') ?>" alt="Ônibus Compartilhado" loading="lazy">
+                        <img src="<?= e($tc['image'] ?? '') ?>" alt="<?= e($tc['title'] ?? '') ?>" loading="lazy">
                     </div>
-                    <h3 class="transfer-home-title">Transfer em Ônibus Compartilhado</h3>
-                    <p class="transfer-home-desc">Viaje com conforto e economia em um <strong>ônibus climatizado</strong>, com embarques regulares e motoristas experientes. Ideal para quem busca praticidade em Punta Cana.</p>
+                    <h3 class="transfer-home-title"><?= e($tc['title'] ?? '') ?></h3>
+                    <p class="transfer-home-desc"><?= cms_format((string) ($tc['text'] ?? '')) ?></p>
+                    <?php $tcItems = array_filter(array_map('trim', preg_split('/\R/', (string) ($tc['items'] ?? '')))); if ($tcItems): ?>
+                    <ul class="transfer-home-items"><?php foreach ($tcItems as $it): ?><li><?= e($it) ?></li><?php endforeach; ?></ul>
+                    <?php endif; ?>
                 </div>
-                <div class="transfer-home-card">
-                    <div class="transfer-home-img">
-                        <img src="<?= asset('images/van.png') ?>" alt="Van Privativa" loading="lazy">
-                    </div>
-                    <h3 class="transfer-home-title">Transfer Privativo em Van</h3>
-                    <p class="transfer-home-desc">Tenha <strong>mais conforto e privacidade</strong> com nosso transfer exclusivo em van. Perfeito para famílias ou pequenos grupos, com ar-condicionado e horários flexíveis.</p>
-                </div>
-                <div class="transfer-home-card">
-                    <div class="transfer-home-img">
-                        <img src="<?= asset('images/van_adap.png') ?>" alt="Van Adaptada" loading="lazy">
-                    </div>
-                    <h3 class="transfer-home-title">Transfer Acessível com Van Adaptada</h3>
-                    <p class="transfer-home-desc">Viaje com <strong>segurança e acessibilidade</strong> em nossa van adaptada com rampa para cadeirantes. Espaço amplo e motorista preparado para um trajeto tranquilo.</p>
-                </div>
+                <?php endforeach; ?>
         </div>
 
         <div class="section-cta">
-            <a href="/transfers" class="btn-ver-todos">Reserve seu Transfer &rarr;</a>
+            <a href="/transfers" class="btn-ver-todos"><?= cms('home.transfers_button') ?></a>
         </div>
     </div>
 </section>
@@ -251,22 +188,12 @@
     <div class="stats-overlay"></div>
     <div class="container">
         <div class="stats-grid-home">
+            <?php foreach (cms_list('home.stats') as $st): $stPre = (string) ($st['prefix'] ?? ''); $stSuf = (string) ($st['suffix'] ?? ''); ?>
             <div class="stat-item">
-                <span class="stat-number" data-target="98" data-suffix="%">0%</span>
-                <span class="stat-desc">Avaliação de satisfação dos clientes</span>
+                <span class="stat-number" data-target="<?= (int) preg_replace('/\D/', '', (string) ($st['number'] ?? '0')) ?>"<?= $stPre !== '' ? ' data-prefix="' . e($stPre) . '"' : '' ?> data-suffix="<?= e($stSuf) ?>">0<?= $stPre === '' ? e($stSuf) : '' ?></span>
+                <span class="stat-desc"><?= e($st['text'] ?? '') ?></span>
             </div>
-            <div class="stat-item">
-                <span class="stat-number" data-target="30" data-suffix="+">0+</span>
-                <span class="stat-desc">Passeios e experiências disponíveis</span>
-            </div>
-            <div class="stat-item">
-                <span class="stat-number" data-target="5000" data-prefix="+" data-suffix="">0</span>
-                <span class="stat-desc">Brasileiros atendidos com excelência</span>
-            </div>
-            <div class="stat-item">
-                <span class="stat-number" data-target="600" data-prefix="+" data-suffix="">0</span>
-                <span class="stat-desc">Lugares paradisíacos visitados</span>
-            </div>
+            <?php endforeach; ?>
         </div>
     </div>
 </section>
@@ -275,9 +202,9 @@
 <section class="section section-blog-home">
     <div class="container">
         <div class="section-intro">
-            <span class="section-label">Nosso Blog</span>
-            <h2 class="section-title">Blog de Viagem</h2>
-            <p class="section-subtitle">Descubra roteiros imperdíveis, curiosidades locais, recomendações de restaurantes e dicas práticas para aproveitar cada momento em Punta Cana.</p>
+            <span class="section-label"><?= cms('home.blog_label') ?></span>
+            <h2 class="section-title"><?= cms('home.blog_title') ?></h2>
+            <p class="section-subtitle"><?= cms('home.blog_subtitle') ?></p>
             <div class="wave-divider">
                 <svg width="60" height="20" viewBox="0 0 60 20" fill="none">
                     <path d="M2 10C7 2 12 18 17 10C22 2 27 18 32 10C37 2 42 18 47 10C52 2 57 18 58 10" stroke="#3772C0" stroke-width="2.5" stroke-linecap="round" fill="none"/>
@@ -327,7 +254,7 @@
         </div>
 
         <div class="section-cta">
-            <a href="/blog" class="btn-ver-todos">Leia nosso Blog &rarr;</a>
+            <a href="/blog" class="btn-ver-todos"><?= cms('home.blog_button') ?></a>
         </div>
     </div>
 </section>
@@ -336,7 +263,7 @@
 <section class="section section-instagram">
     <div class="container">
         <div class="section-intro">
-            <h2 class="section-title">Siga nosso Instagram</h2>
+            <h2 class="section-title"><?= cms('home.instagram_title') ?></h2>
             <p class="section-subtitle">Compartilhe suas fotos usando <strong>#PuntaCanaBR</strong> e acompanhe nossas publicações no <strong>@<?= e($instagramUsername ?? 'puntacanaparabrasileiros') ?></strong></p>
             <div class="wave-divider">
                 <svg width="60" height="20" viewBox="0 0 60 20" fill="none">
@@ -416,8 +343,8 @@
 <section class="section section-faq">
     <div class="container">
         <div class="section-intro">
-            <h2 class="section-title">Perguntas Frequentes</h2>
-            <p class="section-subtitle">Tire suas principais dúvidas sobre viagens para Punta Cana. Se não encontrar o que procura, entre em contato com nossa equipe.</p>
+            <h2 class="section-title"><?= cms('home.faq_title') ?></h2>
+            <p class="section-subtitle"><?= cms('home.faq_subtitle') ?></p>
             <div class="wave-divider">
                 <svg width="60" height="20" viewBox="0 0 60 20" fill="none">
                     <path d="M2 10C7 2 12 18 17 10C22 2 27 18 32 10C37 2 42 18 47 10C52 2 57 18 58 10" stroke="#3772C0" stroke-width="2.5" stroke-linecap="round" fill="none"/>
@@ -426,60 +353,22 @@
         </div>
 
         <div class="faq-list">
+            <?php foreach (cms_list('home.faq') as $fq): if (trim((string) ($fq['q'] ?? '')) === '') continue; ?>
             <div class="faq-item">
                 <button class="faq-question" type="button">
-                    <span>É necessário visto para brasileiros viajarem para Punta Cana?</span>
+                    <span><?= e($fq['q']) ?></span>
                     <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                 </button>
                 <div class="faq-answer">
-                    <p>Não. Brasileiros não precisam de visto para entrar na República Dominicana como turistas por até 30 dias. Basta apresentar o passaporte com validade mínima de 6 meses e adquirir o cartão de turista, que pode ser comprado online ou no próprio aeroporto.</p>
+                    <p><?= cms_format((string) ($fq['a'] ?? '')) ?></p>
                 </div>
             </div>
-
-            <div class="faq-item">
-                <button class="faq-question" type="button">
-                    <span>Qual a melhor época para visitar Punta Cana?</span>
-                    <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                </button>
-                <div class="faq-answer">
-                    <p>O clima em Punta Cana é agradável o ano todo, com temperatura média de 25°C a 30°C. A temporada de dezembro a abril é considerada a melhor por ter menos chuvas. De maio a novembro é a temporada de chuvas e furacões, mas os preços são mais atrativos e os dias de sol ainda são predominantes.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <button class="faq-question" type="button">
-                    <span>Como funciona o transporte do aeroporto para o hotel?</span>
-                    <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                </button>
-                <div class="faq-answer">
-                    <p>Oferecemos serviços de transfer, nas modalidades <strong>privado</strong> e <strong>compartilhado</strong>, para garantir conforto e comodidade em seu deslocamento. Um representante de nossa equipe estará presente no aeroporto, devidamente identificado, aguardando com uma placa com o seu nome. O tempo estimado de trajeto até os resorts da região varia entre <strong>20 e 40 minutos</strong>, conforme a localização do hotel.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <button class="faq-question" type="button">
-                    <span>Vocês oferecem atendimento em português durante toda a viagem?</span>
-                    <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                </button>
-                <div class="faq-answer">
-                    <p>Sim! Esse é um dos nossos diferenciais. Temos equipe brasileira em Punta Cana, pronta para atender nossos clientes em português 24h por dia.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <button class="faq-question" type="button">
-                    <span>O que acontece em caso de cancelamento da viagem?</span>
-                    <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                </button>
-                <div class="faq-answer">
-                    <p>Nossa política de cancelamento permite reembolso de até 100% do valor pago caso o cancelamento seja feito com mais de 24 horas de antecedência.</p>
-                </div>
-            </div>
+            <?php endforeach; ?>
         </div>
 
         <div class="faq-footer">
-            <p>Não encontrou o que procurava?</p>
-            <a href="/contato" class="btn btn-accent">Entre em contato conosco &rarr;</a>
+            <p><?= cms('home.faq_footer') ?></p>
+            <a href="/contato" class="btn btn-accent"><?= cms('home.faq_button') ?></a>
         </div>
     </div>
 </section>
@@ -490,18 +379,18 @@
         <div class="cta-filtros-grid">
             <!-- Imagem esquerda -->
             <div class="cta-filtros-image">
-                <img src="<?= asset('images/layout/mulher.jpg') ?>" alt="Paraíso a sua espera" loading="lazy">
+                <img src="<?= cms_attr('home.cta_image') ?>" alt="<?= cms_attr('home.cta_image_title') ?>" loading="lazy">
                 <div class="cta-filtros-image-overlay">
                     <span class="cta-filtros-sun">&#9728;&#65039;</span>
-                    <h3>Paraíso a sua espera</h3>
-                    <p>Última chance para garantir seu verão perfeito</p>
+                    <h3><?= cms('home.cta_image_title') ?></h3>
+                    <p><?= cms('home.cta_image_text') ?></p>
                 </div>
             </div>
 
             <!-- Formulário direita -->
             <div class="cta-filtros-form">
-                <h2>Pronto para viver essa experiência?</h2>
-                <p class="cta-filtros-desc">Agende sua viagem agora e garanta os melhores preços e condições exclusivas para brasileiros. Parcelamento em até 12x sem juros e atendimento personalizado em português.</p>
+                <h2><?= cms('home.cta_title') ?></h2>
+                <p class="cta-filtros-desc"><?= cms('home.cta_text') ?></p>
 
                 <form action="/passeios" method="GET" class="filtros-form">
                     <!-- Tipo de passeio -->
@@ -565,7 +454,7 @@
                         </select>
                     </div>
 
-                    <button type="submit" class="btn-pesquisar">Pesquisar os Passeios</button>
+                    <button type="submit" class="btn-pesquisar"><?= cms('home.cta_button') ?></button>
                 </form>
 
                 <p class="cta-filtros-link">Sem compromisso. <a href="/contato">Tire suas dúvidas &rarr;</a></p>

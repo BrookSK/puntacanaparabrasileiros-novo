@@ -22,7 +22,7 @@ $sections = [
     ['id' => 'reservas', 'title' => 'Reservas: acompanhar, mudar status, pagamentos'],
     ['id' => 'reserva-manual', 'title' => 'Reserva manual (venda fora do site)'],
     ['id' => 'vouchers', 'title' => 'Vouchers e E-mails (não chegou?)'],
-    ['id' => 'paginas', 'title' => 'Páginas do site (ex.: Ilha Saona)'],
+    ['id' => 'paginas', 'title' => 'Páginas: editar Home, Transfers, Sobre, Contato e criar páginas'],
     ['id' => 'seo', 'title' => 'SEO do site (Google)'],
     ['id' => 'cancelamentos', 'title' => 'Cancelamentos e regras de reembolso'],
     ['id' => 'categorias', 'title' => 'Categorias de passeios'],
@@ -474,6 +474,18 @@ $sections = [
                 <li>Salve .xlsx ou .csv → escolha o arquivo → <strong>Importar</strong>. A mensagem mostra quantas tarifas entraram e quais linhas foram ignoradas (e por quê).</li>
                 <li>"Substituir as tarifas atuais" (marcado) troca as tarifas das rotas que estão na planilha. Rotas fora da planilha não mudam.</li>
             </ol>
+            <h4>Transfer entre hotéis e Multitransfer</h4>
+            <p><strong>Onde:</strong> Transfers → botão <strong>Multitransfer / entre hotéis</strong>.</p>
+            <ol class="steps">
+                <li>Importe a planilha (mesmo formato, botão <strong>Baixar modelo</strong>) ou cadastre um trecho: veículo, origem, destino e as faixas (Privado/Compartilhado, mín e máx de passageiros, preço).</li>
+                <li>Ex.: Van · Barceló Bávaro Palace → Palladium Punta Cana · Privado 1–4 pax $30.</li>
+                <li>O trecho vale nos dois sentidos.</li>
+            </ol>
+            <ul>
+                <li>Na aba <strong>Múltiplos Transfers</strong> do site, cada trecho usa primeiro o preço daqui. Se não tiver, usa o preço da rota normal.</li>
+                <li>Na busca <strong>Somente ida / Ida e volta</strong>, um trecho entre hotéis sem rota normal usa o preço daqui. Sem nenhum preço cadastrado para o trecho, o site mostra "nenhum veículo".</li>
+                <li>O ônibus aparece quando tiver tarifa no trecho para aquele tipo de serviço e número de passageiros.</li>
+            </ul>
             <ul>
                 <li>O site só mostra veículos que têm <strong>rota cadastrada</strong> entre os dois locais escolhidos e <strong>lugar disponível</strong> naquele dia (a capacidade do dia é somada com as reservas).</li>
                 <li>A rota vale nos dois sentidos (ida e volta).</li>
@@ -568,7 +580,22 @@ $sections = [
 
         <!-- ============================================================ -->
         <section class="admin-card help-sec" id="paginas">
-            <h3>Páginas do site (ex.: Ilha Saona)</h3>
+            <h3>Páginas do site (Home, Transfers, Sobre, Contato e páginas novas)</h3>
+            <h4>Mudar textos, vídeo e perguntas das páginas que já existem</h4>
+            <ol class="steps">
+                <li>Menu <strong>Páginas</strong> → botão verde <strong>Editar Home, Transfers, Sobre, Contato...</strong></li>
+                <li>Escolha a página e clique em <strong>Editar</strong>. Cada parte da página aparece em um bloco (clique no título do bloco para abrir).</li>
+                <li><strong>Home → Cabeçalho (vídeo)</strong>: clique em <strong>Enviar vídeo</strong> e escolha um MP4 leve (até uns 20 MB, sem som). Ou cole o link de um MP4.</li>
+                <li><strong>Perguntas frequentes</strong> (Home e Contato): edite, <strong>+ Adicionar item</strong>, <strong>Remover</strong> ou mude a ordem com ↑ ↓.</li>
+                <li><strong>Transfers → Serviços de transporte</strong>: texto com Wi-Fi/cadeirinha, itens em destaque e os cards de cada serviço. Em cada card, o campo "Itens do serviço" aceita um item por linha (ex.: Wi-Fi gratuito). Apague o item que não se aplica.</li>
+                <li><strong>Salvar alterações</strong>. Já aparece no site.</li>
+            </ol>
+            <ul>
+                <li><strong>**palavra**</strong> deixa a palavra em negrito. Quebra de linha também funciona.</li>
+                <li>Apagar um campo (ex.: um selo) esconde aquele texto do site.</li>
+                <li><strong>Restaurar textos originais desta página</strong> (no fim da tela) volta tudo da página para o texto de antes.</li>
+            </ul>
+            <h4>Criar uma página nova (ex.: Ilha Saona)</h4>
             <p><strong>Onde:</strong> menu <strong>Páginas</strong>. A página fica no endereço <strong>/pagina/nome-da-pagina</strong>.</p>
             <ol class="steps">
                 <li><strong>+ Nova página</strong> → Título (ex.: "Ilha Saona: guia completo").</li>

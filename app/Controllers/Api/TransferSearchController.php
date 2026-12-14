@@ -63,7 +63,8 @@ class TransferSearchController extends Controller
 
         // Buscar veículos disponíveis
         $vehicleModel = new TransferVehicle();
-        $vehicles = $vehicleModel->searchAvailable($originId, $destinationId, $totalPax, $serviceType, $needsWheelchair);
+        $scope = $request->input('scope') === 'multi' ? 'multi' : 'standard';
+        $vehicles = $vehicleModel->searchAvailable($originId, $destinationId, $totalPax, $serviceType, $needsWheelchair, $scope);
 
         // Buscar nomes dos locais
         $locationModel = new TransferLocation();

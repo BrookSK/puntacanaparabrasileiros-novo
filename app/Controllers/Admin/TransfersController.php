@@ -281,12 +281,13 @@ class TransfersController extends Controller
     private function saveRoutes(int $vehicleId, Request $request): void
     {
         $routes = $request->input('routes', []);
-        // Limpar rotas e tarifas antigas
-        $existingRoutes = $this->db->fetchAll("SELECT id FROM transfer_routes WHERE vehicle_id = ?", [$vehicleId]);
+        // Limpar rotas e tarifas antigas (só as normais; as do Multitransfer têm tela própria)
+        $onlyStd = TransferVehicle::scopeReady() ? " AND scope = 'standard'" : '';
+        $existingRoutes = $this->db->fetchAll("SELECT id FROM transfer_routes WHERE vehicle_id = ?" . $onlyStd, [$vehicleId]);
         foreach ($existingRoutes as $er) {
             $this->db->delete('transfer_tariffs', 'route_id = ?', [(int) $er['id']]);
         }
-        $this->db->delete('transfer_routes', 'vehicle_id = ?', [$vehicleId]);
+        $this->db->delete('transfer_routes', 'vehicle_id = ?' . $onlyStd, [$vehicleId]);
 
         foreach ($routes as $route) {
             if (empty($route['origin_id']) || empty($route['destination_id'])) continue;
@@ -315,6 +316,130 @@ class TransfersController extends Controller
         }
     }
 
+    // ================= MULTITRANSFER (tarifas por trecho, separadas) =================
+
+    public function multiIndex(Request $request, Response $response): void
+    {
+        $ready = TransferVehicle::scopeReady();
+        $q = trim((string) $request->query('q', ''));
+        $routes = [];
+        if ($ready) {
+            $params = [];
+            $where = "tr.scope = 'multi'";
+            if ($q !== '') { $where .= ' AND (tlo.title LIKE ? OR tld.title LIKE ? OR tv.title LIKE ?)'; $params = ["%{$q}%", "%{$q}%", "%{$q}%"]; }
+            $routes = $this->db->fetchAll(
+                "SELECT tr.*, tv.title AS vehicle_title, tlo.title AS origin_title, tld.title AS destination_title
+                 FROM transfer_routes tr
+                 INNER JOIN transfer_vehicles tv ON tv.id = tr.vehicle_id
+                 INNER JOIN transfer_locations tlo ON tlo.id = tr.origin_id
+                 INNER JOIN transfer_locations tld ON tld.id = tr.destination_id
+                 WHERE {$where} ORDER BY tlo.title, tld.title, tv.sort_order LIMIT 500",
+                $params
+            );
+            foreach ($routes as &$r) $r['tariffs'] = $this->vehicleModel->getTariffs((int) $r['id']);
+            unset($r);
+        }
+        $this->view('admin/transfers/multitransfer', [
+            'ready' => $ready,
+            'routes' => $routes,
+            'q' => $q,
+            'total' => $ready ? (int) $this->db->fetchColumn("SELECT COUNT(*) FROM transfer_routes WHERE scope = 'multi'") : 0,
+            'vehicles' => $this->db->fetchAll("SELECT id, title FROM transfer_vehicles WHERE status = 'active' ORDER BY sort_order, title"),
+            'locations' => $this->locationModel->getActive(),
+            'pageTitle' => 'Multitransfer: tarifas por trecho',
+        ], 'admin');
+    }
+
+    /** Cadastro manual de um trecho do Multitransfer (substitui as tarifas se o trecho já existir). */
+    public function multiStoreRoute(Request $request, Response $response): void
+    {
+        if (!TransferVehicle::scopeReady()) {
+            $this->flash('error', 'Rode a migration 040_transfer_routes_scope_multi.sql antes de cadastrar.');
+            $this->redirect('/admin/transfers/multitransfer');
+            return;
+        }
+        $vehicleId = (int) $request->input('vehicle_id');
+        $originId = (int) $request->input('origin_id');
+        $destId = (int) $request->input('destination_id');
+        if (!$vehicleId || !$originId || !$destId || $originId === $destId) {
+            $this->flash('error', 'Escolha o veículo, a origem e um destino diferente da origem.');
+            $this->redirect('/admin/transfers/multitransfer');
+            return;
+        }
+        $tariffs = [];
+        foreach ((array) $request->input('tariffs', []) as $t) {
+            $price = (float) str_replace(',', '.', (string) ($t['price'] ?? ''));
+            if ($price <= 0) continue;
+            $min = max(1, (int) ($t['min_pax'] ?? 1));
+            $tariffs[] = [
+                'service_type' => ($t['service_type'] ?? '') === 'shared' ? 'shared' : 'private',
+                'min_pax' => $min,
+                'max_pax' => max($min, (int) ($t['max_pax'] ?? $min)),
+                'price' => $price,
+            ];
+        }
+        if (!$tariffs) {
+            $this->flash('error', 'Informe pelo menos uma faixa com preço.');
+            $this->redirect('/admin/transfers/multitransfer');
+            return;
+        }
+        $this->db->beginTransaction();
+        try {
+            $routeId = (int) $this->db->fetchColumn(
+                "SELECT id FROM transfer_routes WHERE vehicle_id = ? AND origin_id = ? AND destination_id = ? AND scope = 'multi'",
+                [$vehicleId, $originId, $destId]
+            );
+            $duration = (int) $request->input('duration', 0) ?: null;
+            $minPrice = min(array_column($tariffs, 'price'));
+            if ($routeId) {
+                $this->db->update('transfer_routes', ['status' => 1, 'duration' => $duration, 'base_price' => $minPrice], 'id = ?', [$routeId]);
+                $this->db->delete('transfer_tariffs', 'route_id = ?', [$routeId]);
+            } else {
+                $routeId = $this->db->insert('transfer_routes', [
+                    'vehicle_id' => $vehicleId, 'origin_id' => $originId, 'destination_id' => $destId,
+                    'base_price' => $minPrice, 'duration' => $duration, 'status' => 1, 'scope' => 'multi',
+                ]);
+            }
+            foreach ($tariffs as $t) $this->db->insert('transfer_tariffs', $t + ['route_id' => $routeId]);
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            $this->db->rollback();
+            $this->flash('error', 'Não foi possível salvar: ' . $e->getMessage());
+            $this->redirect('/admin/transfers/multitransfer');
+            return;
+        }
+        $this->flash('success', 'Trecho salvo com ' . count($tariffs) . ' faixa(s) de preço. Vale nos dois sentidos.');
+        $this->redirect('/admin/transfers/multitransfer');
+    }
+
+    public function multiDeleteRoute(Request $request, Response $response): void
+    {
+        $id = (int) $request->param('id');
+        if (TransferVehicle::scopeReady()) {
+            $ok = (int) $this->db->fetchColumn("SELECT COUNT(*) FROM transfer_routes WHERE id = ? AND scope = 'multi'", [$id]);
+            if ($ok) {
+                $this->db->delete('transfer_tariffs', 'route_id = ?', [$id]);
+                $this->db->delete('transfer_routes', 'id = ?', [$id]);
+                $this->flash('success', 'Trecho excluído.');
+            }
+        }
+        $this->redirect('/admin/transfers/multitransfer');
+    }
+
+    /** Modelo CSV do Multitransfer (trechos entre hotéis). */
+    public function multiTemplate(Request $request, Response $response): void
+    {
+        $v = $this->db->fetchColumn("SELECT title FROM transfer_vehicles ORDER BY id ASC LIMIT 1") ?: 'Transfer Privativo em Van';
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="modelo_multitransfer.csv"');
+        echo "\xEF\xBB\xBF";
+        echo "Veiculo;Origem;Destino;Tipo de servico;Min pax;Max pax;Preco USD;Duracao min\n";
+        echo "{$v};Barceló Bávaro Palace;Palladium Punta Cana;Privado;1;4;30;20\n";
+        echo "{$v};Barceló Bávaro Palace;Palladium Punta Cana;Privado;5;8;45;20\n";
+        echo "{$v};Aeroporto de Punta Cana;Barceló Bávaro Palace;Privado;1;4;35;30\n";
+        exit;
+    }
+
     // ================= IMPORTAR ROTAS E TARIFAS (planilha) =================
 
     public function importForm(Request $request, Response $response): void
@@ -341,16 +466,20 @@ class TransfersController extends Controller
 
     public function import(Request $request, Response $response): void
     {
+        // scope=multi quando vem da tela Multitransfer (tarifas separadas das de Somente ida / Ida e volta)
+        $scope = ($request->input('scope') === 'multi' && TransferVehicle::scopeReady()) ? 'multi' : 'standard';
+        $back = $scope === 'multi' ? '/admin/transfers/multitransfer' : '/admin/transfers/importar';
+        $scopeSql = TransferVehicle::scopeReady() ? ' AND scope = ?' : '';
         $file = $_FILES['file'] ?? null;
         if (!$file || (int) $file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
             $this->flash('error', 'Escolha a planilha (.xlsx ou .csv) antes de clicar em Importar.');
-            $this->redirect('/admin/transfers/importar');
+            $this->redirect($back);
             return;
         }
         $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
         if (!in_array($ext, ['xlsx', 'csv', 'txt'], true)) {
             $this->flash('error', 'Formato não aceito. Salve a planilha como .xlsx ou .csv.');
-            $this->redirect('/admin/transfers/importar');
+            $this->redirect($back);
             return;
         }
 
@@ -358,7 +487,7 @@ class TransfersController extends Controller
             $rows = (new \App\Services\ExcelReaderService())->read($file['tmp_name'], $file['name']);
         } catch (\Throwable $e) {
             $this->flash('error', 'Não foi possível ler a planilha: ' . $e->getMessage());
-            $this->redirect('/admin/transfers/importar');
+            $this->redirect($back);
             return;
         }
 
@@ -462,7 +591,9 @@ class TransfersController extends Controller
                 $service = preg_match('/compart|shared/iu', $type) ? 'shared' : 'private';
                 $duration = (int) $dur > 0 ? (int) $dur : null;
 
-                $route = $this->db->fetchOne("SELECT id, base_price FROM transfer_routes WHERE vehicle_id = ? AND origin_id = ? AND destination_id = ?", [$vehicleId, $originId, $destId]);
+                $rParams = [$vehicleId, $originId, $destId];
+                if ($scopeSql !== '') $rParams[] = $scope;
+                $route = $this->db->fetchOne("SELECT id, base_price FROM transfer_routes WHERE vehicle_id = ? AND origin_id = ? AND destination_id = ?" . $scopeSql, $rParams);
                 if ($route) {
                     $routeId = (int) $route['id'];
                     $upd = ['status' => 1];
@@ -472,7 +603,7 @@ class TransfersController extends Controller
                     $routeId = $this->db->insert('transfer_routes', [
                         'vehicle_id' => $vehicleId, 'origin_id' => $originId, 'destination_id' => $destId,
                         'base_price' => $priceVal, 'duration' => $duration, 'status' => 1,
-                    ]);
+                    ] + ($scopeSql !== '' ? ['scope' => $scope] : []));
                     $stats['routes']++;
                 }
 
@@ -498,7 +629,7 @@ class TransfersController extends Controller
         } catch (\Throwable $e) {
             $this->db->rollBack();
             $this->flash('error', 'Importação cancelada (nada foi salvo): ' . $e->getMessage());
-            $this->redirect('/admin/transfers/importar');
+            $this->redirect($back);
             return;
         }
 
@@ -517,7 +648,7 @@ class TransfersController extends Controller
         } else {
             $this->flash('success', $msg);
         }
-        $this->redirect('/admin/transfers/importar');
+        $this->redirect($back);
     }
 
     private function uploadImage(array $file): ?string

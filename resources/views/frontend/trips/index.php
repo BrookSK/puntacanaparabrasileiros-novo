@@ -1,9 +1,9 @@
 <section class="passeios-hero">
     <div class="container">
         <div class="passeios-hero-content">
-            <h1>Passeios e Experiências</h1>
-            <p>Descubra experiências únicas e memoráveis em Punta Cana. Do relaxamento ao aprendizado, crie memórias que durarão para sempre.</p>
-            <a href="#passeios-grid" class="btn btn-secondary">Explorar Todas as Experiências</a>
+            <h1><?= cms('passeios.hero_title') ?></h1>
+            <p><?= cms('passeios.hero_text') ?></p>
+            <a href="#passeios-grid" class="btn btn-secondary"><?= cms('passeios.hero_button') ?></a>
         </div>
     </div>
 </section>
@@ -11,7 +11,7 @@
 <!-- Categorias de Experiências -->
 <section class="section section-categorias-passeios">
     <div class="container">
-        <h2 class="section-title">Todos os Tipos de Experiências</h2>
+        <h2 class="section-title"><?= cms('passeios.categories_title') ?></h2>
         <div class="cat-carousel" data-cat-carousel>
         <button type="button" class="cat-carousel-arrow prev" aria-label="Categorias anteriores" data-dir="-1">&#8249;</button>
         <div class="categorias-cards-grid" tabindex="0">
@@ -73,7 +73,7 @@
 <!-- Experiências em Destaque -->
 <section class="section section-destaque-passeios">
     <div class="container">
-        <h2 class="section-title">Experiências em Destaque</h2>
+        <h2 class="section-title"><?= cms('passeios.featured_title') ?></h2>
 
         <div class="destaque-trips-grid">
             <?php foreach ($featuredTrips as $ft): ?>

@@ -6,6 +6,8 @@
     <a href="/admin/transfers/veiculos" class="btn btn-outline">&larr; Veículos</a>
 </div>
 
+<div class="alert alert-info" style="font-size:13px;">Esta tela é para as rotas de <strong>Somente ida / Ida e volta</strong>. Origem e destino podem ser quaisquer locais (aeroporto → hotel ou hotel → hotel). Para preços próprios do <strong>Múltiplos Transfers</strong>, use <a href="/admin/transfers/multitransfer">Transfers → Multitransfer</a>.</div>
+
 <div class="admin-card" style="background:#f8fafc;">
     <p style="margin:0 0 8px;font-size:14px;"><strong>Passo a passo</strong></p>
     <ol style="margin:0;padding-left:20px;font-size:13px;color:#334155;line-height:1.7;">

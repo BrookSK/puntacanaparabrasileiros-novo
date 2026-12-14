@@ -246,6 +246,11 @@ $router->group(['prefix' => '/admin', 'middleware' => [AuthMiddleware::class, Ad
 
     // Páginas (CMS)
     $router->get('/paginas', [\App\Controllers\Admin\PagesController::class, 'index'], [], 'admin.pages.index');
+    $router->get('/paginas/conteudo', [\App\Controllers\Admin\PagesController::class, 'contentIndex'], [], 'admin.pages.content');
+    $router->get('/paginas/conteudo/{page}', [\App\Controllers\Admin\PagesController::class, 'contentEdit'], [], 'admin.pages.content.edit');
+    $router->post('/paginas/conteudo/{page}', [\App\Controllers\Admin\PagesController::class, 'contentSave'], [CsrfMiddleware::class], 'admin.pages.content.save');
+    $router->post('/paginas/conteudo/{page}/restaurar', [\App\Controllers\Admin\PagesController::class, 'contentReset'], [CsrfMiddleware::class], 'admin.pages.content.reset');
+    $router->post('/paginas/upload-video', [\App\Controllers\Admin\PagesController::class, 'uploadVideo'], [CsrfMiddleware::class], 'admin.pages.upload_video');
     $router->get('/paginas/criar', [\App\Controllers\Admin\PagesController::class, 'create'], [], 'admin.pages.create');
     $router->post('/paginas/criar', [\App\Controllers\Admin\PagesController::class, 'store'], [CsrfMiddleware::class], 'admin.pages.store');
     $router->get('/paginas/{id}/editar', [\App\Controllers\Admin\PagesController::class, 'edit'], [], 'admin.pages.edit');
@@ -301,6 +306,10 @@ $router->group(['prefix' => '/admin', 'middleware' => [AuthMiddleware::class, Ad
     $router->get('/transfers/veiculos/{id}/editar', [AdminTransfersController::class, 'editVehicle'], [], 'admin.transfers.vehicles.edit');
     $router->post('/transfers/veiculos/{id}/editar', [AdminTransfersController::class, 'updateVehicle'], [CsrfMiddleware::class], 'admin.transfers.vehicles.update');
     $router->post('/transfers/veiculos/{id}/excluir', [AdminTransfersController::class, 'deleteVehicle'], [CsrfMiddleware::class], 'admin.transfers.vehicles.delete');
+    $router->get('/transfers/multitransfer', [AdminTransfersController::class, 'multiIndex'], [], 'admin.transfers.multi');
+    $router->get('/transfers/multitransfer/modelo', [AdminTransfersController::class, 'multiTemplate'], [], 'admin.transfers.multi.template');
+    $router->post('/transfers/multitransfer/rota', [AdminTransfersController::class, 'multiStoreRoute'], [CsrfMiddleware::class], 'admin.transfers.multi.store');
+    $router->post('/transfers/multitransfer/rota/{id}/excluir', [AdminTransfersController::class, 'multiDeleteRoute'], [CsrfMiddleware::class], 'admin.transfers.multi.delete');
     $router->get('/transfers/importar', [AdminTransfersController::class, 'importForm'], [], 'admin.transfers.import');
     $router->get('/transfers/importar/modelo', [AdminTransfersController::class, 'importTemplate'], [], 'admin.transfers.import.template');
     $router->post('/transfers/importar', [AdminTransfersController::class, 'import'], [CsrfMiddleware::class], 'admin.transfers.import.post');

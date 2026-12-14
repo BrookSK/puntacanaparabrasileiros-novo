@@ -168,6 +168,80 @@ function json_ld_organization(): string
 }
 
 /**
+ * Conteúdo editável das páginas fixas (config/site_content.php + Admin → Páginas → Conteúdo do site).
+ * cms_raw('home.hero_title') = valor salvo ou o texto padrão.
+ */
+function cms_config(): array
+{
+    static $cfg = null;
+    if ($cfg === null) {
+        $file = BASE_PATH . '/config/site_content.php';
+        $cfg = is_file($file) ? (array) require $file : [];
+    }
+    return $cfg;
+}
+
+function cms_field(string $key): ?array
+{
+    [$page, $field] = array_pad(explode('.', $key, 2), 2, '');
+    foreach ((cms_config()[$page]['sections'] ?? []) as $fields) {
+        if (isset($fields[$field])) return $fields[$field];
+    }
+    return null;
+}
+
+function cms_raw(string $key): string
+{
+    $saved = setting('cms.' . $key, null);
+    if ($saved === '__EMPTY__') return '';
+    if ($saved !== null && $saved !== '') return (string) $saved;
+    $def = cms_field($key)['default'] ?? '';
+    return is_array($def) ? '' : (string) $def;
+}
+
+/** Texto pronto para HTML: escapado, **negrito** e quebras de linha. */
+function cms_format(string $text): string
+{
+    $html = e($text);
+    $html = preg_replace('/\*\*(.+?)\*\*/su', '<strong>$1</strong>', $html);
+    return nl2br($html, false);
+}
+
+function cms(string $key): string
+{
+    return cms_format(cms_raw($key));
+}
+
+/** Para atributos (src, href). */
+function cms_attr(string $key): string
+{
+    return e(cms_raw($key));
+}
+
+/** Texto com parágrafos separados por linha em branco → <p>...</p>. */
+function cms_paragraphs(string $key, string $class = ''): string
+{
+    $out = '';
+    foreach (preg_split("/\n\s*\n/", str_replace("\r", '', cms_raw($key))) as $p) {
+        if (trim($p) === '') continue;
+        $out .= '<p' . ($class !== '' ? ' class="' . e($class) . '"' : '') . '>' . cms_format(trim($p)) . '</p>' . "\n";
+    }
+    return $out;
+}
+
+/** Itens de uma lista editável (depoimentos, FAQ, cards...). */
+function cms_list(string $key): array
+{
+    $saved = setting('cms.' . $key, null);
+    if ($saved !== null && $saved !== '') {
+        $rows = json_decode((string) $saved, true);
+        if (is_array($rows)) return array_values(array_filter($rows, 'is_array'));
+    }
+    $def = cms_field($key)['default'] ?? [];
+    return is_array($def) ? $def : [];
+}
+
+/**
  * Escapa HTML (previne XSS).
  */
 function e(?string $value): string

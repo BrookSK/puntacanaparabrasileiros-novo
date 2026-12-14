@@ -1,8 +1,8 @@
 <section class="passeios-hero">
     <div class="container">
         <div class="passeios-hero-content">
-            <h1>Busque seu Transfer e Reserve Agora!</h1>
-            <p>Transporte seguro e confortável para seu destino.</p>
+            <h1><?= cms('transfers.hero_title') ?></h1>
+            <p><?= cms('transfers.hero_text') ?></p>
         </div>
     </div>
 </section>
@@ -320,32 +320,26 @@
 <section class="section section-transfers-home">
     <div class="container">
         <div class="section-intro">
-            <h2 class="section-title">Serviços de transporte em Punta Cana</h2>
-            <p class="section-subtitle">Reserve já o seu traslado para o seu hotel em Punta Cana e evite atrasos desnecessários no aeroporto na chegada. Viaje sem preocupações com o nosso serviço profissional de transporte privativo ou compartilhado, em veículos confortáveis com <strong>Wi-Fi gratuito</strong> e <strong>cadeiras para crianças</strong> disponíveis. Sempre pontual e seguro!</p>
+            <h2 class="section-title"><?= cms('transfers.services_title') ?></h2>
+            <p class="section-subtitle"><?= cms('transfers.services_text') ?></p>
+            <?php $svcItems = array_filter(array_map(fn($r) => trim((string) ($r['text'] ?? '')), cms_list('transfers.service_items'))); if ($svcItems): ?>
+            <ul class="transfer-service-items"><?php foreach ($svcItems as $it): ?><li><?= e($it) ?></li><?php endforeach; ?></ul>
+            <?php endif; ?>
         </div>
 
         <div class="transfers-home-grid">
+                <?php foreach (cms_list('transfers.cards') as $tc): ?>
                 <div class="transfer-home-card">
                     <div class="transfer-home-img">
-                        <img src="<?= asset('images/onibus.png') ?>" alt="Ônibus Compartilhado" loading="lazy">
+                        <img src="<?= e($tc['image'] ?? '') ?>" alt="<?= e($tc['title'] ?? '') ?>" loading="lazy">
                     </div>
-                    <h3 class="transfer-home-title">Transfer em Ônibus Compartilhado</h3>
-                    <p class="transfer-home-desc">Viaje com conforto e economia em um <strong>ônibus climatizado</strong>, com embarques regulares e motoristas experientes. Ideal para quem busca praticidade em Punta Cana.</p>
+                    <h3 class="transfer-home-title"><?= e($tc['title'] ?? '') ?></h3>
+                    <p class="transfer-home-desc"><?= cms_format((string) ($tc['text'] ?? '')) ?></p>
+                    <?php $tcItems = array_filter(array_map('trim', preg_split('/\R/', (string) ($tc['items'] ?? '')))); if ($tcItems): ?>
+                    <ul class="transfer-home-items"><?php foreach ($tcItems as $it): ?><li><?= e($it) ?></li><?php endforeach; ?></ul>
+                    <?php endif; ?>
                 </div>
-                <div class="transfer-home-card">
-                    <div class="transfer-home-img">
-                        <img src="<?= asset('images/van.png') ?>" alt="Van Privativa" loading="lazy">
-                    </div>
-                    <h3 class="transfer-home-title">Transfer Privativo em Van</h3>
-                    <p class="transfer-home-desc">Tenha <strong>mais conforto e privacidade</strong> com nosso transfer exclusivo em van. Perfeito para famílias ou pequenos grupos, com ar-condicionado e horários flexíveis.</p>
-                </div>
-                <div class="transfer-home-card">
-                    <div class="transfer-home-img">
-                        <img src="<?= asset('images/van_adap.png') ?>" alt="Van Adaptada" loading="lazy">
-                    </div>
-                    <h3 class="transfer-home-title">Transfer Acessível com Van Adaptada</h3>
-                    <p class="transfer-home-desc">Viaje com <strong>segurança e acessibilidade</strong> em nossa van adaptada com rampa para cadeirantes. Espaço amplo e motorista preparado para um trajeto tranquilo.</p>
-                </div>
+                <?php endforeach; ?>
         </div>
     </div>
 </section>
@@ -354,32 +348,36 @@
 <section class="section section-experiencias-destaque">
     <div class="container">
         <div class="section-intro">
-            <h2 class="section-title">Experiências em Destaque</h2>
-            <p class="section-subtitle">Proporcionar experiências autênticas e memoráveis para brasileiros em Punta Cana, combinando nosso conhecimento local com um atendimento personalizado e carinhoso, como se estivéssemos recebendo amigos em nossa própria casa.</p>
+            <h2 class="section-title"><?= cms('transfers.features_title') ?></h2>
+            <p class="section-subtitle"><?= cms('transfers.features_text') ?></p>
         </div>
 
         <div class="features-grid">
+            <?php $ftIcons = array (
+  0 => 
+  array (
+    0 => 'blue',
+    1 => '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>',
+  ),
+  1 => 
+  array (
+    0 => 'red',
+    1 => '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>',
+  ),
+  2 => 
+  array (
+    0 => 'green',
+    1 => '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>',
+  ),
+); foreach (cms_list('transfers.features') as $fi => $ft): $ic = $ftIcons[$fi % 3]; ?>
             <div class="feature-card">
-                <div class="feature-icon feature-icon-blue">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+                <div class="feature-icon feature-icon-<?= $ic[0] ?>">
+                    <?= $ic[1] ?>
                 </div>
-                <h4>Atendimento Pessoal</h4>
-                <p>Cuidamos pessoalmente de cada cliente</p>
+                <h4><?= e($ft['title'] ?? '') ?></h4>
+                <p><?= cms_format((string) ($ft['text'] ?? '')) ?></p>
             </div>
-            <div class="feature-card">
-                <div class="feature-icon feature-icon-red">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
-                </div>
-                <h4>Paixão pelo que Fazemos</h4>
-                <p>Amor por Punta Cana e pelo Brasil</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon feature-icon-green">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-                </div>
-                <h4>Suporte em Português</h4>
-                <p>24/7 durante sua estadia</p>
-            </div>
+            <?php endforeach; ?>
         </div>
     </div>
 </section>
@@ -388,9 +386,9 @@
 <section class="section section-cta-planejar">
     <div class="container">
         <div class="cta-planejar-content">
-            <h2>Vamos Planejar sua Viagem Juntos?</h2>
-            <p>Proporcionar experiências autênticas e memoráveis para brasileiros em Punta Cana, combinando nosso conhecimento local com um atendimento personalizado e carinhoso, como se estivéssemos recebendo amigos em nossa própria casa.</p>
-            <a href="/contato" class="btn btn-accent">Fale Conosco</a>
+            <h2><?= cms('transfers.cta_title') ?></h2>
+            <p><?= cms('transfers.cta_text') ?></p>
+            <a href="<?= cms_attr('transfers.cta_url') ?>" class="btn btn-accent"><?= cms('transfers.cta_button') ?></a>
         </div>
     </div>
 </section>

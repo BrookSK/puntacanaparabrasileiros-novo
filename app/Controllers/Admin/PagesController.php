@@ -115,6 +115,99 @@ class PagesController extends Controller
         $this->json(['url' => '/uploads/pages/' . $name]);
     }
 
+    // ===== Conteúdo das páginas fixas (Home, Transfers, Sobre, Contato, Passeios) =====
+
+    public function contentIndex(Request $request, Response $response): void
+    {
+        $this->view('admin/pages/content-index', ['pages' => cms_config(), 'pageTitle' => 'Conteúdo das páginas do site'], 'admin');
+    }
+
+    public function contentEdit(Request $request, Response $response): void
+    {
+        $slug = (string) $request->param('page');
+        $cfg = cms_config()[$slug] ?? null;
+        if (!$cfg) $this->abort(404, 'Página não encontrada.');
+        $this->view('admin/pages/content-edit', ['slug' => $slug, 'cfg' => $cfg, 'pageTitle' => 'Editar ' . $cfg['title']], 'admin');
+    }
+
+    public function contentSave(Request $request, Response $response): void
+    {
+        $slug = (string) $request->param('page');
+        $cfg = cms_config()[$slug] ?? null;
+        if (!$cfg) $this->abort(404, 'Página não encontrada.');
+        $s = new Setting();
+        $input = (array) $request->input('cms', []);
+        foreach ($cfg['sections'] as $fields) {
+            foreach ($fields as $name => $f) {
+                $key = 'cms.' . $slug . '.' . $name;
+                $raw = $input[$name] ?? null;
+                if (($f['type'] ?? '') === 'list') {
+                    $rows = [];
+                    foreach ((array) $raw as $row) {
+                        if (!is_array($row)) continue;
+                        $clean = [];
+                        foreach ($f['fields'] as $sub => $sf) $clean[$sub] = $this->cleanValue((string) ($row[$sub] ?? ''), $sf['type']);
+                        if (implode('', $clean) !== '') $rows[] = $clean;
+                    }
+                    $value = json_encode($rows, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    // Igual ao padrão = não grava (continua acompanhando o padrão)
+                    if ($rows == ($f['default'] ?? [])) $value = '';
+                } else {
+                    $value = $this->cleanValue((string) $raw, $f['type']);
+                    $def = (string) ($f['default'] ?? '');
+                    if ($value === $def) $value = '';
+                    // Apagou um campo que tem texto padrão = quer esconder (ex.: tirar um selo)
+                    elseif ($value === '' && $def !== '') $value = '__EMPTY__';
+                }
+                $s->setWithGroup($key, $value, 'cms');
+            }
+        }
+        $this->app->reloadSettings();
+        $this->flash('success', 'Conteúdo salvo. Já está no site.');
+        $this->redirect('/admin/paginas/conteudo/' . $slug);
+    }
+
+    public function contentReset(Request $request, Response $response): void
+    {
+        $slug = (string) $request->param('page');
+        if (!isset(cms_config()[$slug])) $this->abort(404, 'Página não encontrada.');
+        $this->db->query("DELETE FROM settings WHERE setting_key LIKE ?", ['cms.' . $slug . '.%']);
+        $this->app->reloadSettings();
+        $this->flash('success', 'Textos padrão restaurados.');
+        $this->redirect('/admin/paginas/conteudo/' . $slug);
+    }
+
+    /** Upload de vídeo do cabeçalho (MP4/WebM). Responde JSON {url} ou {error}. */
+    public function uploadVideo(Request $request, Response $response): void
+    {
+        $file = $_FILES['video'] ?? null;
+        $err = $file['error'] ?? UPLOAD_ERR_NO_FILE;
+        if (!$file || $err === UPLOAD_ERR_NO_FILE) { $this->json(['error' => 'Nenhum vídeo enviado.'], 422); return; }
+        if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) { $this->json(['error' => 'Vídeo maior que o limite do servidor (' . ini_get('upload_max_filesize') . '). Comprima o vídeo ou cole um link.'], 422); return; }
+        if ($err !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) { $this->json(['error' => 'Falha no envio (código ' . $err . ').'], 422); return; }
+        $head = (string) file_get_contents($file['tmp_name'], false, null, 0, 64);
+        $ext = null;
+        if (substr($head, 4, 4) === 'ftyp') $ext = 'mp4';
+        elseif (substr($head, 0, 4) === "\x1A\x45\xDF\xA3") $ext = 'webm';
+        if (!$ext) { $this->json(['error' => 'Formato não aceito. Use MP4 (ou WebM).'], 422); return; }
+        $dir = BASE_PATH . '/public/uploads/pages';
+        if (!is_dir($dir)) @mkdir($dir, 0755, true);
+        $name = 'video-' . date('Ymd') . '-' . bin2hex(random_bytes(5)) . '.' . $ext;
+        if (!@move_uploaded_file($file['tmp_name'], $dir . '/' . $name)) { $this->json(['error' => 'O servidor não conseguiu gravar o arquivo.'], 500); return; }
+        $this->json(['url' => '/uploads/pages/' . $name]);
+    }
+
+    private function cleanValue(string $v, string $type): string
+    {
+        $v = trim(str_replace("\r\n", "\n", $v));
+        if (in_array($type, ['image', 'video', 'url'], true) && $v !== '' && $v !== '#') {
+            if (preg_match('#^\s*(javascript|data|vbscript):#i', $v)) return '';
+            if (!preg_match('#^(https?://|/|mailto:|tel:|\#)#i', $v)) $v = 'https://' . $v;
+        }
+        if ($type === 'text' || $type === 'url' || $type === 'image' || $type === 'video') $v = str_replace("\n", ' ', $v);
+        return mb_substr($v, 0, 20000);
+    }
+
     public function seo(Request $request, Response $response): void
     {
         $s = new Setting();

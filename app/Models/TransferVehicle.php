@@ -24,6 +24,22 @@ class TransferVehicle extends Model
         return $this->findWhere('slug', $slug);
     }
 
+    /** true quando a migration 040 (coluna transfer_routes.scope) já rodou. */
+    public static function scopeReady(): bool
+    {
+        static $ready = null;
+        if ($ready === null) {
+            try {
+                \Core\Database::getInstance()->fetchColumn("SELECT scope FROM transfer_routes LIMIT 1");
+                $ready = true;
+            } catch (\Throwable $e) {
+                $ready = false;
+            }
+        }
+        return $ready;
+    }
+
+    /** Rotas normais (Somente ida / Ida e volta) do veículo. As do Multitransfer ficam na tela própria. */
     public function getRoutes(int $vehicleId): array
     {
         return $this->db->fetchAll(
@@ -31,7 +47,7 @@ class TransferVehicle extends Model
              FROM transfer_routes tr
              INNER JOIN transfer_locations tlo ON tr.origin_id = tlo.id
              INNER JOIN transfer_locations tld ON tr.destination_id = tld.id
-             WHERE tr.vehicle_id = ?
+             WHERE tr.vehicle_id = ?" . (self::scopeReady() ? " AND tr.scope = 'standard'" : '') . "
              ORDER BY tlo.title ASC",
             [$vehicleId]
         );
@@ -48,7 +64,23 @@ class TransferVehicle extends Model
     /**
      * Busca veículos disponíveis para uma rota específica.
      */
-    public function searchAvailable(int $originId, int $destinationId, int $totalPax, string $serviceType, bool $needsWheelchair = false): array
+    /**
+     * $scope: 'standard' (Somente ida / Ida e volta) ou 'multi' (Multitransfer).
+     * Procura primeiro nas tarifas da área pedida; se o trecho não estiver lá, usa as da outra área.
+     * Assim um trecho entre hotéis cadastrado no Multitransfer também aparece na busca "Somente ida".
+     */
+    public function searchAvailable(int $originId, int $destinationId, int $totalPax, string $serviceType, bool $needsWheelchair = false, string $scope = 'standard'): array
+    {
+        if (!self::scopeReady()) return $this->searchInScope($originId, $destinationId, $totalPax, $serviceType, $needsWheelchair, null);
+        $order = $scope === 'multi' ? ['multi', 'standard'] : ['standard', 'multi'];
+        foreach ($order as $sc) {
+            $r = $this->searchInScope($originId, $destinationId, $totalPax, $serviceType, $needsWheelchair, $sc);
+            if ($r) return $r;
+        }
+        return [];
+    }
+
+    private function searchInScope(int $originId, int $destinationId, int $totalPax, string $serviceType, bool $needsWheelchair, ?string $scope): array
     {
         // Acessibilidade:
         // - Se o cliente marcou cadeirante/acessibilidade -> mostra SÓ os acessíveis.
@@ -62,14 +94,17 @@ class TransferVehicle extends Model
                 INNER JOIN transfer_routes tr ON tv.id = tr.vehicle_id
                 WHERE tr.origin_id = ? AND tr.destination_id = ?
                 AND tv.status = 'active' AND tr.status = 1
-                AND tv.max_passengers >= ?{$wheelchairCondition}
+                AND tv.max_passengers >= ?{$wheelchairCondition}"
+                . ($scope !== null ? " AND tr.scope = ?" : '') . "
                 ORDER BY tv.sort_order ASC";
 
         // Só entra o veículo que tem tarifa do tipo escolhido (privado/compartilhado)
         // para essa quantidade de passageiros. Tenta a rota no sentido inverso se nada servir.
         $result = [];
         foreach ([[$originId, $destinationId], [$destinationId, $originId]] as [$from, $to]) {
-            foreach ($this->db->fetchAll($sql, [$from, $to, $totalPax]) as $vehicle) {
+            $params = [$from, $to, $totalPax];
+            if ($scope !== null) $params[] = $scope;
+            foreach ($this->db->fetchAll($sql, $params) as $vehicle) {
                 $price = $this->calculatePrice((int) $vehicle['route_id'], $totalPax, $serviceType);
                 if ($price !== null) {
                     $vehicle['calculated_price'] = $price;

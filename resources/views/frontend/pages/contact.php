@@ -2,8 +2,8 @@
 <section class="passeios-hero">
     <div class="container">
         <div class="passeios-hero-content">
-            <h1>Fale Conosco</h1>
-            <p>Estamos prontos para ajudar você a planejar a viagem dos seus sonhos para Punta Cana. Entre em contato e nossa equipe de especialistas brasileiros responderá em breve.</p>
+            <h1><?= cms('contato.hero_title') ?></h1>
+            <p><?= cms('contato.hero_text') ?></p>
         </div>
     </div>
 </section>
@@ -16,7 +16,7 @@
             <div class="contato-info-col">
                 <!-- Card Informações -->
                 <div class="contato-card">
-                    <h3>Informações de Contato</h3>
+                    <h3><?= cms('contato.info_title') ?></h3>
 
                     <div class="contato-item">
                         <div class="contato-item-icon">
@@ -24,7 +24,7 @@
                         </div>
                         <div>
                             <strong>Endereço</strong>
-                            <p>Avenida Barceló, nº 01, Local 7 - Plaza Arrecife<br>Verón - Punta Cana<br>República Dominicana - Código Postal 23000</p>
+                            <p><?= cms('contato.address') ?></p>
                         </div>
                     </div>
 
@@ -34,9 +34,9 @@
                         </div>
                         <div>
                             <strong>Email</strong>
-                            <p>Informações:<br><a href="mailto:contato@puntacanaparabrasileiros.com">contato@puntacanaparabrasileiros.com</a></p>
-                            <p>Reservas:<br><a href="mailto:reservas@puntacanaparabrasileiros.com">reservas@puntacanaparabrasileiros.com</a></p>
-                            <p>Suporte:<br><a href="mailto:suporte@puntacanaparabrasileiros.com">suporte@puntacanaparabrasileiros.com</a></p>
+                            <?php foreach (['email_info' => 'Informações', 'email_bookings' => 'Reservas', 'email_support' => 'Suporte'] as $ek => $el): if (cms_raw('contato.' . $ek) === '') continue; ?>
+                            <p><?= $el ?>:<br><a href="mailto:<?= cms_attr('contato.' . $ek) ?>"><?= cms('contato.' . $ek) ?></a></p>
+                            <?php endforeach; ?>
                         </div>
                     </div>
 
@@ -46,27 +46,29 @@
                         </div>
                         <div>
                             <strong>Telefone</strong>
-                            <p>República Dominicana: +1 (829) 458-2170<br>WhatsApp: +1 (829) 458-2170</p>
+                            <p><?= cms('contato.phones') ?></p>
                         </div>
                     </div>
 
                     <div class="contato-horario">
                         <strong>Horário de Atendimento</strong>
-                        <p>Segunda a Sexta: 8h às 18h<br>Sábado: 8h às 16h<br>Domingo: Apenas atendimento online</p>
+                        <p><?= cms('contato.hours') ?></p>
                     </div>
                 </div>
 
                 <!-- Card Redes Sociais -->
                 <div class="contato-card">
-                    <h3>Redes Sociais</h3>
-                    <p class="contato-social-desc">Siga-nos nas redes sociais para acompanhar novidades, promoções e dicas de viagem.</p>
+                    <h3><?= cms('contato.social_title') ?></h3>
+                    <p class="contato-social-desc"><?= cms('contato.social_text') ?></p>
                     <div class="contato-social-icons">
-                        <a href="https://www.instagram.com/puntacanaparabrasileiros" target="_blank" class="social-icon-lg">
+                        <a href="<?= cms_attr('contato.instagram_url') ?>" target="_blank" class="social-icon-lg">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
                         </a>
-                        <a href="#" target="_blank" class="social-icon-lg">
+                        <?php if (cms_raw('contato.threads_url') !== ''): ?>
+                        <a href="<?= cms_attr('contato.threads_url') ?>" target="_blank" class="social-icon-lg">
                             <img src="<?= asset('images/threads2.png') ?>" alt="Threads" width="20" height="20" style="object-fit:contain;">
                         </a>
+                        <?php endif; ?>
                         <a href="https://api.whatsapp.com/send?phone=18294582170&text=Oi%2C%20tudo%20bem%3FPara%20ajudar%20voc%C3%AA%20da%20melhor%20forma%2C%20me%20diga%3A%C2%A0%C2%A0%C2%A0%E2%80%A2%C2%A0%C2%A0%C2%A0Seu%20nome%3A%C2%A0%C2%A0%C2%A0%E2%80%A2%C2%A0%C2%A0%C2%A0Quando%20voc%C3%AA%20vai%20chegar%3F%C2%A0%C2%A0%C2%A0%E2%80%A2%C2%A0%C2%A0%C2%A0Quantas%20pessoas%20s%C3%A3o%3F%C2%A0%C2%A0%C2%A0%E2%80%A2%C2%A0%C2%A0%C2%A0Em%20qual%20hotel%20voc%C3%AA%20vai%20ficar%3FEstou%20aqui%20para%20te%20ajudar%20com%20o%20que%20precisar!" target="_blank" class="social-icon-lg social-icon-whatsapp">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
                         </a>
@@ -77,7 +79,7 @@
             <!-- Coluna Direita: Formulário -->
             <div class="contato-form-col">
                 <div class="contato-card">
-                    <h3>Entre em contato</h3>
+                    <h3><?= cms('contato.form_title') ?></h3>
 
                     <form method="POST" action="/contato" class="contato-form">
                         <?= csrf_field() ?>
@@ -101,7 +103,7 @@
                         <div class="form-group">
                             <textarea name="message" class="form-control" rows="5" placeholder="Sua Mensagem *" required></textarea>
                         </div>
-                        <button type="submit" class="btn-contato-enviar">Enviar</button>
+                        <button type="submit" class="btn-contato-enviar"><?= cms('contato.form_button') ?></button>
                     </form>
 
                     <div class="contato-extra-info">
@@ -118,7 +120,7 @@
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
                             Dados da Empresa:
                         </p>
-                        <p class="contato-empresa-dados">PUNTA CANA PARA BRASILEIROS OLIVEIRA & RAMOS SRL RNC: 1-33-28776-5 Este site é de propriedade e operado por PUNTA CANA PARA BRASILEIROS OLIVEIRA & RAMOS SRL.</p>
+                        <p class="contato-empresa-dados"><?= cms('contato.company_info') ?></p>
                     </div>
                 </div>
             </div>
@@ -145,8 +147,8 @@
 <section class="section section-faq">
     <div class="container">
         <div class="section-intro">
-            <h2 class="section-title">Perguntas Frequentes</h2>
-            <p class="section-subtitle">Tire suas principais dúvidas sobre viagens para Punta Cana. Se não encontrar o que procura, entre em contato com nossa equipe.</p>
+            <h2 class="section-title"><?= cms('contato.faq_title') ?></h2>
+            <p class="section-subtitle"><?= cms('contato.faq_subtitle') ?></p>
             <div class="wave-divider">
                 <svg width="60" height="20" viewBox="0 0 60 20" fill="none">
                     <path d="M2 10C7 2 12 18 17 10C22 2 27 18 32 10C37 2 42 18 47 10C52 2 57 18 58 10" stroke="#3772C0" stroke-width="2.5" stroke-linecap="round" fill="none"/>
@@ -155,80 +157,22 @@
         </div>
 
         <div class="faq-list">
+            <?php foreach (cms_list('contato.faq') as $fq): if (trim((string) ($fq['q'] ?? '')) === '') continue; ?>
             <div class="faq-item">
                 <button class="faq-question" type="button">
-                    <span>É necessário visto para brasileiros viajarem para Punta Cana?</span>
+                    <span><?= e($fq['q']) ?></span>
                     <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                 </button>
                 <div class="faq-answer">
-                    <p>Não. Brasileiros não precisam de visto para entrar na República Dominicana como turistas por até 30 dias. Basta apresentar o passaporte com validade mínima de 6 meses e adquirir o cartão de turista, que pode ser comprado online ou no próprio aeroporto.</p>
+                    <p><?= cms_format((string) ($fq['a'] ?? '')) ?></p>
                 </div>
             </div>
-
-            <div class="faq-item">
-                <button class="faq-question" type="button">
-                    <span>Qual a melhor época para visitar Punta Cana?</span>
-                    <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                </button>
-                <div class="faq-answer">
-                    <p>O clima em Punta Cana é agradável o ano todo, com temperatura média de 25°C a 30°C. A temporada de dezembro a abril é considerada a melhor por ter menos chuvas. De maio a novembro é a temporada de chuvas e furacões, mas os preços são mais atrativos e os dias de sol ainda são predominantes.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <button class="faq-question" type="button">
-                    <span>Os pacotes incluem seguro viagem?</span>
-                    <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                </button>
-                <div class="faq-answer">
-                    <p>Nossos pacotes de passeios não incluem seguro viagem. Recomendamos que você contrate um seguro viagem internacional antes de embarcar. Podemos indicar parceiros confiáveis que oferecem boas condições para brasileiros.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <button class="faq-question" type="button">
-                    <span>Como funciona o transporte do aeroporto para o hotel?</span>
-                    <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                </button>
-                <div class="faq-answer">
-                    <p>Oferecemos serviços de transfer, nas modalidades <strong>privado</strong> e <strong>compartilhado</strong>, para garantir conforto e comodidade em seu deslocamento. Um representante de nossa equipe estará presente no aeroporto, devidamente identificado, aguardando com uma placa com o seu nome. O tempo estimado de trajeto até os resorts da região varia entre <strong>20 e 40 minutos</strong>, conforme a localização do hotel.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <button class="faq-question" type="button">
-                    <span>É possível pagar em reais?</span>
-                    <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                </button>
-                <div class="faq-answer">
-                    <p>Nossos preços são em dólar americano (USD). O pagamento pode ser feito via PayPal ou cartão de crédito internacional — o valor será convertido automaticamente pela sua operadora de cartão na cotação do dia.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <button class="faq-question" type="button">
-                    <span>Vocês oferecem atendimento em português durante toda a viagem?</span>
-                    <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                </button>
-                <div class="faq-answer">
-                    <p>Sim! Esse é um dos nossos diferenciais. Temos equipe brasileira em Punta Cana, pronta para atender nossos clientes em português 24h por dia.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <button class="faq-question" type="button">
-                    <span>O que acontece em caso de cancelamento da viagem?</span>
-                    <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                </button>
-                <div class="faq-answer">
-                    <p>Nossa política de cancelamento permite reembolso de até 100% do valor pago caso o cancelamento seja feito com mais de 24 horas de antecedência.</p>
-                </div>
-            </div>
+            <?php endforeach; ?>
         </div>
 
         <div class="faq-footer">
-            <p>Não encontrou o que procurava?</p>
-            <a href="/contato" class="btn btn-accent">Entre em contato conosco &rarr;</a>
+            <p><?= cms('contato.faq_footer') ?></p>
+            <a href="/contato" class="btn btn-accent"><?= cms('contato.faq_button') ?></a>
         </div>
     </div>
 </section>

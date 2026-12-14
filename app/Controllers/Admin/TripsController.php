@@ -772,8 +772,10 @@ class TripsController extends Controller
                 $emailService = new \App\Services\EmailService();
                 $html = '<h3>⚠️ Preço alterado: ' . htmlspecialchars($tripTitle) . '</h3>';
                 $html .= '<p>O preço foi alterado no painel admin.</p>';
-                $html .= '<p>Preço anterior: <s>$' . number_format($oldPrice, 2) . '</s></p>';
-                $html .= '<p>Novo preço: <strong style="color:#1B6F00;">$' . number_format($newPrice, 2) . '</strong></p>';
+                $html .= '<div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:20px;margin-bottom:20px;">'
+                    . '<p style="font-size:14px;font-weight:600;margin:0 0 8px;color:#1f2937;">' . htmlspecialchars($tripTitle) . '</p>'
+                    . '<p style="font-size:13px;margin:0;color:#666;">Preço anterior: <span style="text-decoration:line-through;color:#dc2626;">$' . number_format($oldPrice, 2) . '</span>'
+                    . ' &nbsp;&rarr;&nbsp; Novo preço: <strong style="color:#1B6F00;">$' . number_format($newPrice, 2) . '</strong></p></div>';
                 $html .= '<p>Clientes com este passeio no carrinho serão notificados automaticamente ao acessarem o site.</p>';
                 $emailService->send($adminEmail, 'Admin', 'Preço alterado: ' . $tripTitle, $html);
             } catch (\Throwable $e) {}
