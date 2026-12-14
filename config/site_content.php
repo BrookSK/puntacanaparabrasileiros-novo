@@ -45,6 +45,7 @@ return [
     'home' => [
         'title' => 'Página inicial (Home)',
         'url' => '/',
+        'blocks' => ['hero' => 'Cabeçalho com vídeo', 'story' => 'Nossa História', 'trips' => 'Passeios em destaque', 'testimonials' => 'Depoimentos', 'transfers' => 'Transfers', 'stats' => 'Números', 'blog' => 'Blog', 'instagram' => 'Instagram', 'faq' => 'Perguntas frequentes', 'cta' => 'Última dobra (pesquisa)'],
         'sections' => [
             'Cabeçalho (vídeo)' => [
                 'hero_video' => ['label' => 'Vídeo de fundo (MP4)', 'type' => 'video', 'default' => '/assets/videos/hero-bg.mp4', 'hint' => 'Envie um MP4 leve (até ~20 MB, sem som). Ele roda em loop, sem áudio.'],
@@ -131,6 +132,7 @@ return [
     'transfers' => [
         'title' => 'Transfers',
         'url' => '/transfers',
+        'blocks' => ['hero' => 'Cabeçalho', 'search' => 'Busca de transfer', 'services' => 'Serviços de transporte', 'features' => 'Experiências em destaque', 'cta' => 'Chamada final'],
         'sections' => [
             'Cabeçalho' => [
                 'hero_title' => ['label' => 'Título', 'type' => 'text', 'default' => 'Busque seu Transfer e Reserve Agora!'],
@@ -159,6 +161,7 @@ return [
     'sobre' => [
         'title' => 'Sobre Nós',
         'url' => '/sobre-nos',
+        'blocks' => ['hero' => 'Cabeçalho', 'founders' => 'Fundadores', 'team' => 'Nossa equipe', 'features' => 'Experiências em destaque', 'cta' => 'Chamada final'],
         'sections' => [
             'Cabeçalho' => [
                 'hero_title' => ['label' => 'Título', 'type' => 'text', 'default' => 'Nossa História'],
@@ -194,6 +197,7 @@ return [
     'contato' => [
         'title' => 'Contato',
         'url' => '/contato',
+        'blocks' => ['hero' => 'Cabeçalho', 'contact' => 'Informações e formulário', 'map' => 'Mapa', 'faq' => 'Perguntas frequentes'],
         'sections' => [
             'Cabeçalho' => [
                 'hero_title' => ['label' => 'Título', 'type' => 'text', 'default' => 'Fale Conosco'],
@@ -232,6 +236,7 @@ return [
     'passeios' => [
         'title' => 'Passeios',
         'url' => '/passeios',
+        'blocks' => ['hero' => 'Cabeçalho', 'categories' => 'Tipos de experiências', 'featured' => 'Experiências em destaque', 'all' => 'Todos os passeios', 'testimonials' => 'Depoimentos'],
         'sections' => [
             'Cabeçalho' => [
                 'hero_title' => ['label' => 'Título', 'type' => 'text', 'default' => 'Passeios e Experiências'],

@@ -35,6 +35,7 @@ class PagesController extends Controller
         $pages = $this->db->fetchAll("SELECT * FROM pages ORDER BY sort_order ASC, title ASC");
         $this->view('admin/pages/index', [
             'pages' => $pages,
+            'sitePages' => cms_config(),
             'migrationReady' => $this->columnExists('pages', 'cover_image'),
             'pageTitle' => 'Páginas do site',
         ], 'admin');
@@ -119,7 +120,8 @@ class PagesController extends Controller
 
     public function contentIndex(Request $request, Response $response): void
     {
-        $this->view('admin/pages/content-index', ['pages' => cms_config(), 'pageTitle' => 'Conteúdo das páginas do site'], 'admin');
+        // A lista das páginas do site agora fica direto em Admin → Páginas
+        $this->redirect('/admin/paginas');
     }
 
     public function contentEdit(Request $request, Response $response): void
@@ -136,6 +138,14 @@ class PagesController extends Controller
         $cfg = cms_config()[$slug] ?? null;
         if (!$cfg) $this->abort(404, 'Página não encontrada.');
         $s = new Setting();
+        // Ordem e visibilidade das seções
+        if (!empty($cfg['blocks'])) {
+            $order = array_values(array_filter((array) $request->input('__order', []), fn($id) => isset($cfg['blocks'][$id])));
+            $visible = (array) $request->input('__visible', []);
+            $hidden = array_values(array_filter(array_keys($cfg['blocks']), fn($id) => !in_array($id, $visible, true)));
+            $s->setWithGroup('cms.' . $slug . '.__order', $order === array_keys($cfg['blocks']) ? '' : json_encode($order), 'cms');
+            $s->setWithGroup('cms.' . $slug . '.__hidden', $hidden ? json_encode($hidden) : '', 'cms');
+        }
         $input = (array) $request->input('cms', []);
         foreach ($cfg['sections'] as $fields) {
             foreach ($fields as $name => $f) {
@@ -171,9 +181,20 @@ class PagesController extends Controller
     {
         $slug = (string) $request->param('page');
         if (!isset(cms_config()[$slug])) $this->abort(404, 'Página não encontrada.');
-        $this->db->query("DELETE FROM settings WHERE setting_key LIKE ?", ['cms.' . $slug . '.%']);
+        $what = (string) $request->input('what', 'texts');
+        $layoutKeys = ['cms.' . $slug . '.__order', 'cms.' . $slug . '.__hidden'];
+        if ($what === 'order') {
+            $this->db->query("DELETE FROM settings WHERE setting_key IN (?, ?)", $layoutKeys);
+            $msg = 'Ordem original das seções restaurada (todas visíveis).';
+        } elseif ($what === 'all') {
+            $this->db->query("DELETE FROM settings WHERE setting_key LIKE ?", ['cms.' . $slug . '.%']);
+            $msg = 'Página restaurada: textos, fotos e ordem originais.';
+        } else {
+            $this->db->query("DELETE FROM settings WHERE setting_key LIKE ? AND setting_key NOT IN (?, ?)", array_merge(['cms.' . $slug . '.%'], $layoutKeys));
+            $msg = 'Textos e fotos originais restaurados (a ordem das seções não mudou).';
+        }
         $this->app->reloadSettings();
-        $this->flash('success', 'Textos padrão restaurados.');
+        $this->flash('success', $msg);
         $this->redirect('/admin/paginas/conteudo/' . $slug);
     }
 

@@ -1,3 +1,5 @@
+<?php cms_blocks_begin('contato'); ?>
+<?php cms_block('hero'); ?>
 <!-- Hero Contato -->
 <section class="passeios-hero">
     <div class="container">
@@ -8,6 +10,7 @@
     </div>
 </section>
 
+<?php cms_block('contact'); ?>
 <!-- Contato: Info + Formulário -->
 <section class="section section-contato">
     <div class="container">
@@ -128,6 +131,7 @@
     </div>
 </section>
 
+<?php cms_block('map'); ?>
 <!-- Mapa -->
 <section class="section-mapa">
     <div class="mapa-container">
@@ -143,6 +147,7 @@
     </div>
 </section>
 
+<?php cms_block('faq'); ?>
 <!-- Seção FAQ -->
 <section class="section section-faq">
     <div class="container">
@@ -176,3 +181,6 @@
         </div>
     </div>
 </section>
+<?php cms_block('__tail'); ?>
+
+<?php cms_blocks_end(); ?>

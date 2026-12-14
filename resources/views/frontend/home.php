@@ -1,3 +1,5 @@
+<?php cms_blocks_begin('home'); ?>
+<?php cms_block('hero'); ?>
 <!-- Hero Section com Vídeo de Fundo -->
 <section class="hero-section">
     <div class="hero-video-wrapper">
@@ -27,6 +29,7 @@
     </div>
 </section>
 
+<?php cms_block('story'); ?>
 <!-- Seção Nossa História -->
 <section class="section section-nossa-historia">
     <div class="container">
@@ -48,6 +51,7 @@
     </div>
 </section>
 
+<?php cms_block('trips'); ?>
 <!-- Passeios em Destaque -->
 <section class="section section-featured-trips">
     <div class="container">
@@ -103,9 +107,7 @@
     </div>
 </section>
 
-<!-- CTA Transfer -->
-<section class="section cta-section">
-
+<?php cms_block('testimonials'); ?>
 <!-- Seção Depoimentos -->
 <section class="section section-depoimentos">
     <div class="container">
@@ -149,6 +151,7 @@
     </div>
 </section>
 
+<?php cms_block('transfers'); ?>
 <!-- Seção Transfers em Destaque -->
 <section class="section section-transfers-home">
     <div class="container">
@@ -183,6 +186,7 @@
     </div>
 </section>
 
+<?php cms_block('stats'); ?>
 <!-- Seção Stats / Números com animação -->
 <section class="section-stats">
     <div class="stats-overlay"></div>
@@ -198,6 +202,7 @@
     </div>
 </section>
 
+<?php cms_block('blog'); ?>
 <!-- Seção Blog -->
 <section class="section section-blog-home">
     <div class="container">
@@ -259,6 +264,7 @@
     </div>
 </section>
 
+<?php cms_block('instagram'); ?>
 <!-- Seção Instagram Feed -->
 <section class="section section-instagram">
     <div class="container">
@@ -339,6 +345,7 @@
     </div>
 </section>
 
+<?php cms_block('faq'); ?>
 <!-- Seção FAQ - Perguntas Frequentes -->
 <section class="section section-faq">
     <div class="container">
@@ -373,6 +380,7 @@
     </div>
 </section>
 
+<?php cms_block('cta'); ?>
 <!-- Seção CTA Filtros - Última dobra -->
 <section class="section section-cta-filtros">
     <div class="container">
@@ -462,3 +470,6 @@
         </div>
     </div>
 </section>
+<?php cms_block('__tail'); ?>
+
+<?php cms_blocks_end(); ?>

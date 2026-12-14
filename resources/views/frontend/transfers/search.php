@@ -1,3 +1,5 @@
+<?php cms_blocks_begin('transfers'); ?>
+<?php cms_block('hero'); ?>
 <section class="passeios-hero">
     <div class="container">
         <div class="passeios-hero-content">
@@ -7,6 +9,7 @@
     </div>
 </section>
 
+<?php cms_block('search'); ?>
 <section class="section section-transfer-search">
     <div class="container">
         <!-- Formulário de Busca (caixa verde) -->
@@ -316,6 +319,7 @@
     </div>
 </section>
 
+<?php cms_block('services'); ?>
 <!-- Serviços de Transporte -->
 <section class="section section-transfers-home">
     <div class="container">
@@ -344,6 +348,7 @@
     </div>
 </section>
 
+<?php cms_block('features'); ?>
 <!-- Experiências em Destaque -->
 <section class="section section-experiencias-destaque">
     <div class="container">
@@ -382,6 +387,7 @@
     </div>
 </section>
 
+<?php cms_block('cta'); ?>
 <!-- CTA - Vamos Planejar -->
 <section class="section section-cta-planejar">
     <div class="container">
@@ -392,6 +398,7 @@
         </div>
     </div>
 </section>
+<?php cms_block('__tail'); ?>
 
 
 <script>
@@ -771,3 +778,5 @@ const TRANSFER_DEFAULT_LEAD = <?= max(0, (int) setting('transfer_pickup_lead_min
 .tf-autocomplete-list::-webkit-scrollbar { width: 5px; }
 .tf-autocomplete-list::-webkit-scrollbar-thumb { background: #d4d4d4; border-radius: 3px; }
 </style>
+
+<?php cms_blocks_end(); ?>

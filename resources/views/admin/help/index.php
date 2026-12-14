@@ -583,9 +583,10 @@ $sections = [
             <h3>Páginas do site (Home, Transfers, Sobre, Contato e páginas novas)</h3>
             <h4>Mudar textos, vídeo e perguntas das páginas que já existem</h4>
             <ol class="steps">
-                <li>Menu <strong>Páginas</strong> → botão verde <strong>Editar Home, Transfers, Sobre, Contato...</strong></li>
-                <li>Escolha a página e clique em <strong>Editar</strong>. Cada parte da página aparece em um bloco (clique no título do bloco para abrir).</li>
-                <li><strong>Home → Cabeçalho (vídeo)</strong>: clique em <strong>Enviar vídeo</strong> e escolha um MP4 leve (até uns 20 MB, sem som). Ou cole o link de um MP4.</li>
+                <li>Menu <strong>Páginas</strong> → em "Páginas do site", clique em <strong>Editar</strong> na página (Home, Transfers, Sobre Nós, Contato ou Passeios).</li>
+                <li>Cada parte da página aparece em um bloco (clique no título do bloco para abrir ou fechar).</li>
+                <li>Fotos e vídeo: <strong>Trocar</strong> envia um arquivo do computador, <strong>Remover</strong> tira e <strong>Original</strong> volta para a de antes. No vídeo da Home use um MP4 leve (até uns 20 MB, sem som).</li>
+                <li><strong>Ordem das seções</strong> (quadro ao lado): as setas ↑ ↓ mudam a ordem no site, e desmarcar esconde a seção.</li>
                 <li><strong>Perguntas frequentes</strong> (Home e Contato): edite, <strong>+ Adicionar item</strong>, <strong>Remover</strong> ou mude a ordem com ↑ ↓.</li>
                 <li><strong>Transfers → Serviços de transporte</strong>: texto com Wi-Fi/cadeirinha, itens em destaque e os cards de cada serviço. Em cada card, o campo "Itens do serviço" aceita um item por linha (ex.: Wi-Fi gratuito). Apague o item que não se aplica.</li>
                 <li><strong>Salvar alterações</strong>. Já aparece no site.</li>
@@ -593,7 +594,7 @@ $sections = [
             <ul>
                 <li><strong>**palavra**</strong> deixa a palavra em negrito. Quebra de linha também funciona.</li>
                 <li>Apagar um campo (ex.: um selo) esconde aquele texto do site.</li>
-                <li><strong>Restaurar textos originais desta página</strong> (no fim da tela) volta tudo da página para o texto de antes.</li>
+                <li><strong>Restaurar o original</strong> (abaixo do botão Salvar): "textos e fotos", "ordem das seções" ou "tudo".</li>
             </ul>
             <h4>Criar uma página nova (ex.: Ilha Saona)</h4>
             <p><strong>Onde:</strong> menu <strong>Páginas</strong>. A página fica no endereço <strong>/pagina/nome-da-pagina</strong>.</p>

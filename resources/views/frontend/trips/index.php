@@ -1,3 +1,5 @@
+<?php cms_blocks_begin('passeios'); ?>
+<?php cms_block('hero'); ?>
 <section class="passeios-hero">
     <div class="container">
         <div class="passeios-hero-content">
@@ -8,6 +10,7 @@
     </div>
 </section>
 
+<?php cms_block('categories'); ?>
 <!-- Categorias de Experiências -->
 <section class="section section-categorias-passeios">
     <div class="container">
@@ -70,6 +73,7 @@
 })();
 </script>
 
+<?php cms_block('featured'); ?>
 <!-- Experiências em Destaque -->
 <section class="section section-destaque-passeios">
     <div class="container">
@@ -140,6 +144,7 @@
     </div>
 </section>
 
+<?php cms_block('all'); ?>
 <!-- Listagem Completa de Passeios -->
 <section class="section section-todos-passeios" id="passeios-grid">
     <div class="container">
@@ -224,6 +229,7 @@
     </div>
 </section>
 
+<?php cms_block('testimonials'); ?>
 <!-- Seção Depoimentos -->
 <section class="section section-depoimentos section-depoimentos-alt">
     <div class="container">
@@ -294,3 +300,6 @@
         </div>
     </div>
 </section>
+<?php cms_block('__tail'); ?>
+
+<?php cms_blocks_end(); ?>

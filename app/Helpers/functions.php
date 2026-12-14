@@ -229,6 +229,50 @@ function cms_paragraphs(string $key, string $class = ''): string
     return $out;
 }
 
+/**
+ * Ordem e visibilidade das seções de uma página (Admin → Páginas → Editar → Ordem das seções).
+ * Retorna [['id'=>..., 'label'=>..., 'visible'=>bool], ...] na ordem salva (padrão = ordem original).
+ */
+function cms_block_order(string $page): array
+{
+    $blocks = cms_config()[$page]['blocks'] ?? [];
+    $saved = json_decode((string) setting('cms.' . $page . '.__order', ''), true);
+    $hidden = json_decode((string) setting('cms.' . $page . '.__hidden', ''), true);
+    $hidden = is_array($hidden) ? $hidden : [];
+    $ids = [];
+    foreach ((is_array($saved) ? $saved : []) as $id) if (isset($blocks[$id]) && !in_array($id, $ids, true)) $ids[] = $id;
+    foreach (array_keys($blocks) as $id) if (!in_array($id, $ids, true)) $ids[] = $id;
+    return array_map(static fn($id) => ['id' => $id, 'label' => $blocks[$id], 'visible' => !in_array($id, $hidden, true)], $ids);
+}
+
+/** Início da página com seções reordenáveis. Cada seção começa com cms_block('id'). */
+function cms_blocks_begin(string $page): void
+{
+    $GLOBALS['__cms_blocks'] = ['page' => $page, 'cur' => '__pre', 'parts' => []];
+    ob_start();
+}
+
+function cms_block(string $id): void
+{
+    $st = &$GLOBALS['__cms_blocks'];
+    $st['parts'][$st['cur']] = ($st['parts'][$st['cur']] ?? '') . ob_get_clean();
+    $st['cur'] = $id;
+    ob_start();
+}
+
+/** Fim: imprime as seções na ordem do painel. O que vem depois de cms_block('__tail') (scripts) fica sempre no fim. */
+function cms_blocks_end(): void
+{
+    $st = &$GLOBALS['__cms_blocks'];
+    $st['parts'][$st['cur']] = ($st['parts'][$st['cur']] ?? '') . ob_get_clean();
+    echo $st['parts']['__pre'] ?? '';
+    foreach (cms_block_order($st['page']) as $b) {
+        if ($b['visible']) echo $st['parts'][$b['id']] ?? '';
+    }
+    echo $st['parts']['__tail'] ?? '';
+    unset($GLOBALS['__cms_blocks']);
+}
+
 /** Itens de uma lista editável (depoimentos, FAQ, cards...). */
 function cms_list(string $key): array
 {

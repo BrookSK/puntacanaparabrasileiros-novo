@@ -1,3 +1,5 @@
+<?php cms_blocks_begin('sobre'); ?>
+<?php cms_block('hero'); ?>
 <!-- Hero Sobre Nós -->
 <section class="passeios-hero">
     <div class="container">
@@ -8,6 +10,7 @@
     </div>
 </section>
 
+<?php cms_block('founders'); ?>
 <!-- Seção Anna & Danilo -->
 <section class="section section-about-founders">
     <div class="container">
@@ -47,6 +50,7 @@
     </div>
 </section>
 
+<?php cms_block('team'); ?>
 <?php if (!empty($team)): ?>
 <!-- Nossa Equipe (carrossel) -->
 <section class="section section-nossa-equipe">
@@ -108,6 +112,7 @@
 </section>
 <?php endif; ?>
 
+<?php cms_block('features'); ?>
 <!-- Experiências em Destaque -->
 <section class="section section-experiencias-destaque">
     <div class="container">
@@ -146,6 +151,7 @@
     </div>
 </section>
 
+<?php cms_block('cta'); ?>
 <!-- CTA - Vamos Planejar -->
 <section class="section section-cta-planejar">
     <div class="container">
@@ -156,3 +162,6 @@
         </div>
     </div>
 </section>
+<?php cms_block('__tail'); ?>
+
+<?php cms_blocks_end(); ?>
