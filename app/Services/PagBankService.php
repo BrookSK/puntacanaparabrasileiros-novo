@@ -13,6 +13,21 @@ class PagBankService
     private string $token;
     private string $baseUrl;
     private bool $sandbox;
+    private string $lastError = '';
+
+    /** Mensagem legível a partir do erro do PagBank (ex.: token inválido, CPF inválido). */
+    private function describeError(int $code, string $body): string
+    {
+        if ($code === 401 || $code === 403) {
+            return 'token do PagBank recusado (' . $code . '). Confira o token e se o modo (Sandbox/Produção) é o mesmo do token em Configurações → Pagamentos.';
+        }
+        $j = json_decode($body, true);
+        $msgs = [];
+        foreach (($j['error_messages'] ?? []) as $m) {
+            $msgs[] = trim(($m['description'] ?? '') . (!empty($m['parameter_name']) ? ' [' . $m['parameter_name'] . ']' : ''));
+        }
+        return 'PagBank respondeu ' . $code . ($msgs ? ': ' . implode('; ', array_filter($msgs)) : ': ' . mb_substr($body, 0, 200));
+    }
 
     public function __construct()
     {
@@ -41,37 +56,45 @@ class PagBankService
         $amountBRL = round($amount * $exchangeRate, 2);
         $amountCents = (int) ($amountBRL * 100);
 
+        if (trim($this->token) === '') {
+            throw new \RuntimeException('Token do PagBank não configurado (Configurações → Pagamentos).');
+        }
+        $cpf = preg_replace('/\D/', '', (string) ($customer['cpf'] ?? ''));
+        if (strlen($cpf) !== 11 && strlen($cpf) !== 14) {
+            throw new \RuntimeException('CPF inválido. Digite os 11 números do CPF.');
+        }
+        if ($amountCents < 1) {
+            throw new \RuntimeException('Valor do PIX inválido.');
+        }
+
+        // PIX no PagBank é criado pela API de Pedidos (/orders) com "qr_codes".
+        // A API /charges (usada antes) não aceita PIX e respondia erro — por isso aparecia "null".
         $payload = [
             'reference_id' => $referenceId,
-            'description' => $description,
-            'amount' => [
-                'value' => $amountCents,
-                'currency' => 'BRL',
+            'customer' => [
+                'name' => mb_substr(trim((string) ($customer['name'] ?? '')) ?: 'Cliente', 0, 120),
+                'email' => (string) ($customer['email'] ?? ''),
+                'tax_id' => $cpf,
             ],
-            'payment_method' => [
-                'type' => 'PIX',
-                'pix' => [
-                    'expires_at' => date('c', strtotime('+30 minutes')),
-                ],
-            ],
+            'items' => [[
+                'reference_id' => $referenceId,
+                'name' => mb_substr($description, 0, 64),
+                'quantity' => 1,
+                'unit_amount' => $amountCents,
+            ]],
+            'qr_codes' => [[
+                'amount' => ['value' => $amountCents],
+                'expiration_date' => date('Y-m-d\TH:i:sP', strtotime('+30 minutes')),
+            ]],
             'notification_urls' => [
                 site_base_url() . '/api/webhooks/pagbank',
             ],
         ];
 
-        // Adicionar dados do cliente se disponível
-        if (!empty($customer['name'])) {
-            $payload['customer'] = [
-                'name' => $customer['name'],
-                'email' => $customer['email'] ?? '',
-                'tax_id' => $customer['cpf'] ?? '',
-            ];
-        }
-
-        $response = $this->request('POST', '/charges', $payload);
+        $response = $this->request('POST', '/orders', $payload);
 
         if (!$response || !isset($response['id'])) {
-            throw new \RuntimeException('Falha ao criar cobrança PIX no PagBank: ' . json_encode($response));
+            throw new \RuntimeException('Falha ao criar cobrança PIX no PagBank: ' . ($this->lastError ?: 'sem resposta do PagBank'));
         }
 
         // Extrair QR Code
@@ -109,7 +132,9 @@ class PagBankService
      */
     public function getChargeStatus(string $chargeId): array
     {
-        $response = $this->request('GET', '/charges/' . $chargeId);
+        // Pedidos novos: ORDE_...; cobranças antigas: CHAR_...
+        $endpoint = str_starts_with($chargeId, 'ORDE_') ? '/orders/' : '/charges/';
+        $response = $this->request('GET', $endpoint . rawurlencode($chargeId));
         return $response ?? [];
     }
 
@@ -118,8 +143,17 @@ class PagBankService
      */
     public function isChargePaid(string $chargeId): bool
     {
-        $charge = $this->getChargeStatus($chargeId);
-        return ($charge['status'] ?? '') === 'PAID';
+        return self::isPaidPayload($this->getChargeStatus($chargeId));
+    }
+
+    /** Pago = status PAID no pedido/cobrança ou em alguma cobrança do pedido. */
+    public static function isPaidPayload(array $data): bool
+    {
+        if (($data['status'] ?? '') === 'PAID') return true;
+        foreach (($data['charges'] ?? []) as $c) {
+            if (($c['status'] ?? '') === 'PAID') return true;
+        }
+        return false;
     }
 
     /**
@@ -158,10 +192,18 @@ class PagBankService
 
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlErr = curl_error($ch);
         curl_close($ch);
+        $this->lastError = '';
 
-        if ($httpCode >= 400 || $response === false) {
+        if ($response === false) {
+            $this->lastError = 'não foi possível conectar ao PagBank (' . $curlErr . ')';
+            error_log('PagBank API Error: ' . $this->lastError);
+            return null;
+        }
+        if ($httpCode >= 400) {
             error_log("PagBank API Error [$httpCode]: $response");
+            $this->lastError = $this->describeError($httpCode, (string) $response);
             return null;
         }
 

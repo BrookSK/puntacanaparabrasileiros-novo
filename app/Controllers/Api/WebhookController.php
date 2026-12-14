@@ -373,10 +373,15 @@ class WebhookController extends Controller
             return;
         }
 
-        $chargeId = $event['id'] ?? '';
-        $status = $event['status'] ?? '';
+        // Pedido PIX (ORDE_...) traz o status dentro de "charges"; cobrança antiga traz em "status"
+        $chargeId = (string) ($event['id'] ?? '');
+        // Não confia só no corpo recebido: confirma o status direto na API do PagBank
+        $paid = false;
+        if ($chargeId !== '' && PagBankService::isPaidPayload($event)) {
+            try { $paid = (new PagBankService())->isChargePaid($chargeId); } catch (\Throwable $e) { $paid = false; }
+        }
 
-        if ($status === 'PAID' && $chargeId) {
+        if ($paid) {
             $payment = $this->db->fetchOne(
                 "SELECT * FROM payments WHERE transaction_id = ? AND status = 'pending'",
                 [$chargeId]
