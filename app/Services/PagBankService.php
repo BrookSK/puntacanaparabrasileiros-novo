@@ -52,7 +52,9 @@ class PagBankService
     {
         // Converter USD para BRL (usar taxa configurada ou fixa)
         $app = App::getInstance();
-        $exchangeRate = (float) $app->setting('pagbank_usd_brl_rate', '5.50');
+        // Aceita "8,50" e "8.50" (antes "8,50" virava 8.00)
+        $exchangeRate = (float) str_replace(',', '.', (string) $app->setting('pagbank_usd_brl_rate', '5.50'));
+        if ($exchangeRate <= 0) $exchangeRate = 5.50;
         $amountBRL = round($amount * $exchangeRate, 2);
         $amountCents = (int) ($amountBRL * 100);
 
